@@ -9,7 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.king.kalarm.alarm.presentation.RingingScreen
+import com.king.kalarm.features.alarm.presentation.RingingScreen
 import org.koin.android.ext.android.inject
 
 /** Màn hình báo thức, hiện được trên màn hình khóa. */

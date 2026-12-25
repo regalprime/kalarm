@@ -27,6 +27,7 @@ androidApp/             AlarmManager, Service đổ chuông, thông báo, quyề
 ```
 
 Chạy app: mở thư mục này bằng Android Studio, chọn `androidApp` rồi bấm Run.
+Cách sửa code, sửa UI và debug: [Hướng dẫn thực hành](docs/huong-dan-thuc-hanh.md).
 
 ---
 

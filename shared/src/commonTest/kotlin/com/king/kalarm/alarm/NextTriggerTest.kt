@@ -1,7 +1,7 @@
 package com.king.kalarm.alarm
 
-import com.king.kalarm.alarm.domain.AlarmSchedule
-import com.king.kalarm.alarm.domain.nextTrigger
+import com.king.kalarm.features.alarm.domain.AlarmSchedule
+import com.king.kalarm.features.alarm.domain.nextTrigger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

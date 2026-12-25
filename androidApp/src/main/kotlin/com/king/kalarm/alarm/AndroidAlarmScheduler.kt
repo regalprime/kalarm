@@ -5,8 +5,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import com.king.kalarm.PENDING_INTENT_FLAGS
-import com.king.kalarm.alarm.domain.Alarm
-import com.king.kalarm.alarm.domain.AlarmScheduler
+import com.king.kalarm.features.alarm.domain.Alarm
+import com.king.kalarm.features.alarm.domain.AlarmScheduler
 import com.king.kalarm.canUseExactAlarms
 import com.king.kalarm.openAppIntent
 

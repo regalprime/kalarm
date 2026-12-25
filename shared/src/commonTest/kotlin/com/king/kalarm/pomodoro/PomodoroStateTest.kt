@@ -1,9 +1,9 @@
 package com.king.kalarm.pomodoro
 
-import com.king.kalarm.pomodoro.domain.PomodoroPhase
-import com.king.kalarm.pomodoro.domain.PomodoroSettings
-import com.king.kalarm.pomodoro.domain.PomodoroState
-import com.king.kalarm.pomodoro.domain.TimerStatus
+import com.king.kalarm.features.pomodoro.domain.PomodoroPhase
+import com.king.kalarm.features.pomodoro.domain.PomodoroSettings
+import com.king.kalarm.features.pomodoro.domain.PomodoroState
+import com.king.kalarm.features.pomodoro.domain.TimerStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

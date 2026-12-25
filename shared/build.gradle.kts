@@ -69,6 +69,7 @@ kotlin {
             api(libs.androidx.datastore.preferences)
             api(libs.androidx.room.runtime)
             implementation(libs.androidx.sqlite.bundled)
+            implementation(compose.materialIconsExtended)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

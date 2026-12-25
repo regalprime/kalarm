@@ -3,6 +3,9 @@ package com.king.kalarm
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ShowChart
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -14,22 +17,36 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.king.kalarm.alarm.presentation.AlarmScreen
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.king.kalarm.TabIcon.Vector
 import com.king.kalarm.core.ui.KalarmTheme
-import com.king.kalarm.pomodoro.presentation.PomodoroScreen
+import com.king.kalarm.features.alarm.presentation.AlarmScreen
+import com.king.kalarm.features.focus_tracking.presentation.FocusTrackingScreen
+import com.king.kalarm.features.pomodoro.presentation.PomodoroScreen
+import com.king.kalarm.features.rewards.presentation.RewardsScreen
 import kalarm.shared.generated.resources.Res
 import kalarm.shared.generated.resources.ic_alarm
 import kalarm.shared.generated.resources.ic_timer
 import kalarm.shared.generated.resources.tab_alarm
+import kalarm.shared.generated.resources.tab_focus_tracking
 import kalarm.shared.generated.resources.tab_pomodoro
+import kalarm.shared.generated.resources.tab_rewards
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private enum class Tab(val title: StringResource, val icon: DrawableResource) {
-    Alarm(Res.string.tab_alarm, Res.drawable.ic_alarm),
-    Pomodoro(Res.string.tab_pomodoro, Res.drawable.ic_timer),
+private enum class Tab(val title: StringResource, val icon: TabIcon) {
+    Alarm(Res.string.tab_alarm, TabIcon.Resource(Res.drawable.ic_alarm)),
+    Pomodoro(Res.string.tab_pomodoro, TabIcon.Resource(Res.drawable.ic_timer)),
+    FocusTracking(Res.string.tab_focus_tracking, Vector(Icons.AutoMirrored.Rounded.ShowChart)),
+    Rewards(Res.string.tab_rewards, Vector(Icons.Rounded.EmojiEvents)),
+
+}
+
+private sealed interface TabIcon {
+    data class Resource(val icon: DrawableResource) : TabIcon
+    data class Vector(val icon: ImageVector) : TabIcon
 }
 
 /** Gốc của giao diện, dùng chung cho Android và iOS. */
@@ -47,7 +64,7 @@ fun App() {
                             selected = tab == item,
                             onClick = { tab = item },
                             // Nhãn chữ bên dưới đã mô tả đủ nên icon không cần mô tả riêng.
-                            icon = { Icon(painterResource(item.icon), contentDescription = null) },
+                            icon = { TabIconView(item.icon) },
                             label = { Text(stringResource(item.title)) },
                         )
                     }
@@ -58,8 +75,29 @@ fun App() {
                 when (tab) {
                     Tab.Alarm -> AlarmScreen()
                     Tab.Pomodoro -> PomodoroScreen()
+                    Tab.FocusTracking -> FocusTrackingScreen()
+                    Tab.Rewards -> RewardsScreen()
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun TabIconView(icon: TabIcon) {
+    when (icon) {
+        is TabIcon.Resource -> {
+            Icon(
+                painter = painterResource(icon.icon),
+                contentDescription = null,
+            )
+        }
+
+        is TabIcon.Vector -> {
+            Icon(
+                imageVector = icon.icon,
+                contentDescription = null,
+            )
         }
     }
 }

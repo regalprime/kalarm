@@ -21,8 +21,8 @@ import com.king.kalarm.CHANNEL_ALARM
 import com.king.kalarm.NOTIFICATION_ALARM
 import com.king.kalarm.PENDING_INTENT_FLAGS
 import com.king.kalarm.R
-import com.king.kalarm.alarm.domain.HandleAlarmFired
-import com.king.kalarm.alarm.domain.SnoozeAlarm
+import com.king.kalarm.features.alarm.domain.HandleAlarmFired
+import com.king.kalarm.features.alarm.domain.SnoozeAlarm
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope

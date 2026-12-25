@@ -1,9 +1,9 @@
 package com.king.kalarm.alarm
 
-import com.king.kalarm.alarm.data.toDomain
-import com.king.kalarm.alarm.data.toEntity
-import com.king.kalarm.alarm.domain.Alarm
-import com.king.kalarm.alarm.domain.AlarmSchedule
+import com.king.kalarm.features.alarm.data.toDomain
+import com.king.kalarm.features.alarm.data.toEntity
+import com.king.kalarm.features.alarm.domain.Alarm
+import com.king.kalarm.features.alarm.domain.AlarmSchedule
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes

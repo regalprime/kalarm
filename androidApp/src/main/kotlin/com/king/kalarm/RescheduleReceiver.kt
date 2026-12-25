@@ -3,8 +3,8 @@ package com.king.kalarm
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.king.kalarm.alarm.domain.RescheduleAlarms
-import com.king.kalarm.pomodoro.domain.PomodoroController
+import com.king.kalarm.features.alarm.domain.RescheduleAlarms
+import com.king.kalarm.features.pomodoro.domain.PomodoroController
 import kotlinx.coroutines.CoroutineScope
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get

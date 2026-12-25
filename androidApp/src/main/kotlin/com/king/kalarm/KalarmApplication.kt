@@ -3,12 +3,12 @@ package com.king.kalarm
 import android.app.Application
 import com.king.kalarm.alarm.AndroidAlarmScheduler
 import com.king.kalarm.alarm.RingingState
-import com.king.kalarm.alarm.domain.AlarmScheduler
+import com.king.kalarm.features.alarm.domain.AlarmScheduler
 import com.king.kalarm.core.data.createDatabase
 import com.king.kalarm.core.data.createPreferences
 import com.king.kalarm.di.initKoin
 import com.king.kalarm.pomodoro.AndroidPomodoroReminder
-import com.king.kalarm.pomodoro.domain.PomodoroReminder
+import com.king.kalarm.features.pomodoro.domain.PomodoroReminder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

@@ -1,10 +1,10 @@
 package com.king.kalarm.pomodoro
 
-import com.king.kalarm.pomodoro.domain.FocusStats
-import com.king.kalarm.pomodoro.domain.PomodoroSettings
-import com.king.kalarm.pomodoro.domain.PomodoroState
-import com.king.kalarm.pomodoro.presentation.toClockText
-import com.king.kalarm.pomodoro.presentation.toUiState
+import com.king.kalarm.features.pomodoro.domain.FocusStats
+import com.king.kalarm.features.pomodoro.domain.PomodoroSettings
+import com.king.kalarm.features.pomodoro.domain.PomodoroState
+import com.king.kalarm.features.pomodoro.presentation.toClockText
+import com.king.kalarm.features.pomodoro.presentation.toUiState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration

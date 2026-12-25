@@ -4,6 +4,8 @@
 <resources>
     <string name="tab_pomodoro">Pomodoro</string>
     <string name="tab_alarm">Báo thức</string>
+    <string name="tab_focus_tracking">Focus</string>
+    <string name="tab_rewards">Rewards</string>
     <string name="cancel">Hủy</string>
     <string name="save">Lưu</string>
 
@@ -51,4 +53,12 @@
     <string name="ringing_title">Dậy thôi!</string>
     <string name="dismiss">Tắt</string>
     <string name="snooze">Báo lại sau %1$d phút</string>
+    <string name="wheel_title">Vòng quay may mắn</string>
+    <string name="wheel_subtitle">Quay để tự thưởng cho mình một món nhé</string>
+    <string name="wheel_hub">QUAY</string>
+    <string name="wheel_spin">Quay ngay</string>
+    <string name="wheel_spinning">Đang quay…</string>
+    <string name="wheel_won">Chúc mừng! Bạn trúng</string>
+    <string name="wheel_again">Quay tiếp</string>
+    <string name="wheel_close">Đóng</string>
 </resources>
