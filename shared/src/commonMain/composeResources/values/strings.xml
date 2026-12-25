@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chữ trên giao diện để ở đây, không viết thẳng trong code: sửa một chỗ và dễ dịch.
+     Muốn thêm tiếng Anh: tạo thư mục values-en với các khóa giống hệt. -->
+<resources>
+    <string name="tab_pomodoro">Pomodoro</string>
+    <string name="tab_alarm">Báo thức</string>
+    <string name="cancel">Hủy</string>
+    <string name="save">Lưu</string>
+
+    <string name="phase_focus">Tập trung</string>
+    <string name="phase_short_break">Nghỉ ngắn</string>
+    <string name="phase_long_break">Nghỉ dài</string>
+    <string name="start">Bắt đầu</string>
+    <string name="pause">Tạm dừng</string>
+    <string name="resume">Tiếp tục</string>
+    <string name="reset">Đặt lại</string>
+    <string name="skip">Bỏ qua</string>
+    <string name="session_progress">Đã xong %1$d/%2$d phiên</string>
+    <string name="today_stats">Hôm nay: %1$d phiên, %2$d phút</string>
+    <string name="settings">Cài đặt</string>
+    <string name="focus_minutes">Tập trung (phút)</string>
+    <string name="short_break_minutes">Nghỉ ngắn (phút)</string>
+    <string name="long_break_minutes">Nghỉ dài (phút)</string>
+    <string name="sessions_before_long">Số phiên trước khi nghỉ dài</string>
+    <string name="auto_start">Tự chạy phiên kế tiếp</string>
+    <string name="allowed_range">Từ %1$d đến %2$d</string>
+
+    <string name="alarm_empty">Chưa có báo thức. Bấm + để thêm.</string>
+    <string name="alarm_unsupported">Báo thức hiện chỉ chạy trên Android.</string>
+    <string name="alarm_add">Thêm báo thức</string>
+    <string name="alarm_edit">Sửa báo thức</string>
+    <string name="alarm_delete">Xóa báo thức</string>
+    <string name="alarm_enabled">Bật báo thức</string>
+    <string name="mode_after">Sau một lúc</string>
+    <string name="mode_at">Lúc mấy giờ</string>
+    <string name="after_minutes">Dậy sau (phút)</string>
+    <string name="after_summary">Sau %1$d phút</string>
+    <string name="label">Ghi chú (không bắt buộc)</string>
+    <string name="rings_in_hours">Reo sau %1$d giờ %2$d phút</string>
+    <string name="rings_in_minutes">Reo sau %1$d phút</string>
+    <string name="rings_soon">Reo trong chưa đầy 1 phút</string>
+    <string name="alarm_off">Đang tắt</string>
+    <string name="every_day">Hằng ngày</string>
+    <string name="mon">T2</string>
+    <string name="tue">T3</string>
+    <string name="wed">T4</string>
+    <string name="thu">T5</string>
+    <string name="fri">T6</string>
+    <string name="sat">T7</string>
+    <string name="sun">CN</string>
+    <string name="ringing_title">Dậy thôi!</string>
+    <string name="dismiss">Tắt</string>
+    <string name="snooze">Báo lại sau %1$d phút</string>
+</resources>

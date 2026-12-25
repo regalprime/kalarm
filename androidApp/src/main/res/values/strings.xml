@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Kalarm</string>
+    <!-- Chữ dùng trong thông báo hệ thống, nơi không có Compose. -->
+    <string name="channel_alarm">Báo thức đang reo</string>
+    <string name="channel_timer">Pomodoro đang chạy</string>
+    <string name="channel_finished">Hết phiên Pomodoro</string>
+    <string name="alarm_ringing">Dậy thôi!</string>
+    <string name="dismiss">Tắt</string>
+    <string name="snooze">Báo lại</string>
+    <string name="phase_focus">Tập trung</string>
+    <string name="phase_short_break">Nghỉ ngắn</string>
+    <string name="phase_long_break">Nghỉ dài</string>
+    <string name="finished_title">Hết giờ: %1$s</string>
+    <string name="finished_next">Tiếp theo: %1$s</string>
+</resources>
