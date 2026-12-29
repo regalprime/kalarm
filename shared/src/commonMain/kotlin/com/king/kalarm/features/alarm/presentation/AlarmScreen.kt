@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -51,6 +53,7 @@ import kalarm.shared.generated.resources.rings_in_hours
 import kalarm.shared.generated.resources.rings_in_minutes
 import kalarm.shared.generated.resources.rings_soon
 import kalarm.shared.generated.resources.sat
+import kalarm.shared.generated.resources.settings
 import kalarm.shared.generated.resources.sun
 import kalarm.shared.generated.resources.thu
 import kalarm.shared.generated.resources.tue
@@ -229,7 +232,10 @@ private fun AlarmContentPreview() {
                 isLoading = false,
                 items = listOf(
                     AlarmItem(Alarm(1, "Ngủ trưa", AlarmSchedule.After(20.minutes), null), null),
-                    AlarmItem(Alarm(2, "", AlarmSchedule.At(LocalTime(6, 30), setOf(DayOfWeek.MONDAY)), null), 90.minutes),
+                    AlarmItem(
+                        Alarm(2, "", AlarmSchedule.At(LocalTime(6, 30), setOf(DayOfWeek.MONDAY)), null),
+                        90.minutes
+                    ),
                 ),
             ),
             onAdd = {}, onEdit = {}, onToggle = { _, _ -> }, onDelete = {},
