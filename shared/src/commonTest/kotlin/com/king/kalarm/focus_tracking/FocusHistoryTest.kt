@@ -1,7 +1,7 @@
 package com.king.kalarm.focus_tracking
 
-import com.king.kalarm.features.focus_tracking.presentation.groupByDay
-import com.king.kalarm.features.pomodoro.domain.FocusSession
+import com.king.kalarm.features.focus_tracking.ui.groupByDay
+import com.king.kalarm.features.pomodoro.domain.model.FocusSession
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant

@@ -1,5 +1,7 @@
 # Giải thích màn lịch sử Pomodoro (cho người học Kotlin từ con số 0)
 
+> Thư mục đã được chia lại (ui, domain, data). Đường dẫn trong bài này có thể là bản cũ; xem [cấu trúc hiện tại](kien-truc-android.md#2-cấu-trúc-thư-mục).
+
 File này giải thích **vì sao** code trong [lich-su-pomodoro.md](lich-su-pomodoro.md) được viết như vậy.
 Code đã được áp dụng vào dự án, tên giờ là `FocusTracking...` thay cho `FocusHistory...` và `state` thay cho `uiState`.
 Đọc file kia, đọc file này khi gặp chỗ không hiểu. Có so sánh với Flutter.
@@ -27,7 +29,7 @@ Bạn muốn: mở tab Focus, thấy các phiên đã hoàn thành.
 Bảng focus_sessions (trên máy)
    │  FocusSessionDao          "lấy các dòng ra"
    ▼
-DefaultPomodoroRepository      "đổi dòng database thành FocusSession"
+PomodoroRepositoryImpl      "đổi dòng database thành FocusSession"
    │
    ▼
 FocusHistoryViewModel          "gom theo ngày, tính Hôm nay / Hôm qua"
@@ -63,7 +65,7 @@ Giống class `freezed` bên Flutter nhưng có sẵn trong ngôn ngữ. Dùng c
 ```kotlin
 interface PomodoroRepository { fun observeSessions(): Flow<List<FocusSession>> }
 
-class DefaultPomodoroRepository(...) : PomodoroRepository {
+class PomodoroRepositoryImpl(...) : PomodoroRepository {
     override fun observeSessions() = ...
 }
 ```
@@ -138,7 +140,7 @@ Viết tất cả vào một màn hình vẫn chạy được. Chia ra để **m
 `Entity` là hình dạng của **bảng** (giờ lưu bằng số mili-giây). `FocusSession` là thứ **app** hiểu (`Instant`).
 Đổi tên cột hay đổi database thì chỉ Repository phải sửa, màn hình không biết gì.
 
-**Sao ViewModel xin `PomodoroRepository` (interface) chứ không xin `DefaultPomodoroRepository`?**
+**Sao ViewModel xin `PomodoroRepository` (interface) chứ không xin `PomodoroRepositoryImpl`?**
 Để test đưa vào một bản giả, không cần database thật.
 
 Đánh đổi thật: nhiều file hơn. App làm cho vui thì không cần, dự án nhiều người làm thì đáng.

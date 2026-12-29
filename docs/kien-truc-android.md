@@ -34,38 +34,40 @@ Viết cho người đã biết Flutter với Bloc.
 | `BlocBuilder` | `collectAsStateWithLifecycle()` |
 | `BlocProvider` + `get_it` | Koin + `koinViewModel()` |
 | use case `call()` | use case `operator fun invoke` |
-| `RepositoryImpl` | `RoomAlarmRepository`, `DefaultPomodoroRepository` |
+| `RepositoryImpl` | `AlarmRepositoryImpl`, `PomodoroRepositoryImpl` |
 
 ## 2. Cấu trúc thư mục
 
+Theo cách đặt tên thông dụng của Android: mỗi tính năng gồm `ui`, `domain`, `data`.
+
 ```
 shared/src/commonMain/kotlin/com/king/kalarm/
-├── App.kt                    4 tab
-├── core/                     dùng chung: TimeProvider, database, theme
-├── di/AppModule.kt           đăng ký Koin
-└── features/
-    ├── alarm/
-    │   ├── presentation/     AlarmScreen, AlarmUiState, AlarmEvent, AlarmViewModel
-    │   ├── domain/           Alarm, AlarmPorts (interface), AlarmUseCases
-    │   └── data/             AlarmDao, AlarmMapper, RoomAlarmRepository
-    ├── pomodoro/
-    │   ├── presentation/     PomodoroScreen, ...UiState, ...Event, ...ViewModel
-    │   ├── domain/           PomodoroState, PomodoroController, PomodoroPorts
-    │   └── data/             FocusSessionDao, PomodoroPreferences, DefaultPomodoroRepository
-    ├── focus_tracking/
-    │   └── presentation/     FocusTrackingScreen, ...UiState, ...ViewModel
-    └── rewards/
-        └── presentation/     vòng quay, chỉ có UI
-
-androidApp/                   AlarmManager, Service, Receiver, thông báo
-shared/src/androidMain, iosMain/   tạo database, DataStore cho từng nền tảng
+├── App.kt                      4 tab
+├── core/                       dùng chung: TimeProvider, database, theme
+├── di/AppModule.kt             đăng ký Koin
+└── features/alarm/
+    ├── ui/                     AlarmScreen, RingingScreen, AlarmViewModel, AlarmUiState, AlarmEvent
+    │   └── component/          AlarmEditorSheet
+    ├── domain/
+    │   ├── model/              Alarm, AlarmSchedule
+    │   ├── repository/         AlarmRepository (interface)
+    │   ├── system/             AlarmScheduler (interface tới hệ điều hành)
+    │   └── usecase/            SaveAlarm, DeleteAlarm, ... mỗi file một use case
+    └── data/
+        ├── local/              AlarmDao, AlarmEntity
+        ├── mapper/             AlarmMapper
+        └── repository/         AlarmRepositoryImpl
 ```
 
-Chia **theo tính năng trước, theo tầng sau**: sửa báo thức thì chỉ mở `features/alarm/`.
+- `ui` để ViewModel, State, Event **cạnh** Screen: sửa một màn thì mọi thứ ở một chỗ. `component` chứa mảnh giao diện con.
+- `model` là dữ liệu của app. `AlarmEntity` là bảng Room, nên nằm ở `data/local` cạnh DAO.
+- Khi có API thì thêm `data/remote/` (lớp gọi API, DTO).
+- `system` không phải `repository`: nó đặt lịch, gửi thông báo, không lưu dữ liệu. Tên thư mục này là lựa chọn của dự án.
 
-`focus_tracking` không có `domain` và `data` riêng: nó đọc dữ liệu của Pomodoro qua `PomodoroRepository`.
-Tính năng chỉ tạo tầng nào thật sự cần. `rewards` không có ViewModel vì trạng thái chỉ là hiệu ứng quay,
-giữ bằng `remember`.
+`pomodoro` theo cùng khuôn; `PomodoroController` nằm ngay trong `domain/` vì nó gom nhiều hành động dùng chung một khóa.
+`focus_tracking` và `rewards` hiện chỉ có `ui`. Chỉ tạo thư mục khi có file để bỏ vào.
+
+Phần riêng của Android ở `androidApp/`; tạo database và DataStore cho từng nền tảng ở `shared/src/androidMain`, `iosMain`.
 
 ## 3. Ba tầng
 
@@ -162,7 +164,7 @@ nằm trong Screen bằng `rememberSaveable`.
 2. `AlarmScreen` đổi thành `viewModel.onEvent(AlarmEvent.Saved(id, label, schedule))`.
 3. `AlarmViewModel` gọi use case `saveAlarm(...)`.
 4. `SaveAlarm` tính giờ reo, gọi `repository.save`, rồi `scheduler.schedule`.
-5. `RoomAlarmRepository` đổi `Alarm` thành `AlarmEntity` và ghi qua `AlarmDao`.
+5. `AlarmRepositoryImpl` đổi `Alarm` thành `AlarmEntity` và ghi qua `AlarmDao`.
 6. `AndroidAlarmScheduler` đặt lịch bằng `AlarmManager`.
 7. Bảng đổi → `observeAll()` phát → `state` mới → màn vẽ lại. Không ai gọi "refresh".
 
@@ -181,7 +183,7 @@ Kiến trúc là khuôn, không phải thủ tục: không tạo `Event` rỗng 
 
 ```kotlin
 // di/AppModule.kt (dùng chung)
-singleOf(::RoomAlarmRepository) bind AlarmRepository::class
+singleOf(::AlarmRepositoryImpl) bind AlarmRepository::class
 factoryOf(::SaveAlarm)
 viewModelOf(::AlarmViewModel)
 ```

@@ -1,14 +1,14 @@
 package com.king.kalarm.pomodoro
 
 import com.king.kalarm.FakeTime
-import com.king.kalarm.features.pomodoro.domain.FocusSession
-import com.king.kalarm.features.pomodoro.domain.FocusStats
 import com.king.kalarm.features.pomodoro.domain.PomodoroController
-import com.king.kalarm.features.pomodoro.domain.PomodoroPhase
-import com.king.kalarm.features.pomodoro.domain.PomodoroReminder
-import com.king.kalarm.features.pomodoro.domain.PomodoroRepository
-import com.king.kalarm.features.pomodoro.domain.PomodoroSettings
-import com.king.kalarm.features.pomodoro.domain.PomodoroState
+import com.king.kalarm.features.pomodoro.domain.model.FocusSession
+import com.king.kalarm.features.pomodoro.domain.model.FocusStats
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroPhase
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroSettings
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroState
+import com.king.kalarm.features.pomodoro.domain.repository.PomodoroRepository
+import com.king.kalarm.features.pomodoro.domain.system.PomodoroReminder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes

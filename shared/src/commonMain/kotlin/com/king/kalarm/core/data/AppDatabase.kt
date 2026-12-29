@@ -5,10 +5,10 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import com.king.kalarm.features.alarm.data.AlarmDao
-import com.king.kalarm.features.alarm.data.AlarmEntity
-import com.king.kalarm.features.pomodoro.data.FocusSessionDao
-import com.king.kalarm.features.pomodoro.data.FocusSessionEntity
+import com.king.kalarm.features.alarm.data.local.AlarmDao
+import com.king.kalarm.features.alarm.data.local.AlarmEntity
+import com.king.kalarm.features.pomodoro.data.local.FocusSessionDao
+import com.king.kalarm.features.pomodoro.data.local.FocusSessionEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 

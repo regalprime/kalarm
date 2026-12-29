@@ -1,7 +1,7 @@
 package com.king.kalarm.rewards
 
-import com.king.kalarm.features.rewards.presentation.segmentAt
-import com.king.kalarm.features.rewards.presentation.targetRotation
+import com.king.kalarm.features.rewards.ui.component.segmentAt
+import com.king.kalarm.features.rewards.ui.component.targetRotation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

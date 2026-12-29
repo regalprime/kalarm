@@ -47,7 +47,7 @@ Màn hình không tự sửa dữ liệu, chỉ báo "người dùng vừa bấm
 
 ## Tách làm hai hàm
 
-Trong [PomodoroScreen.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/pomodoro/presentation/PomodoroScreen.kt):
+Trong [PomodoroScreen.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/features/pomodoro/ui/PomodoroScreen.kt):
 
 - `PomodoroScreen`: lấy ViewModel, nối dây.
 - `PomodoroContent`: chỉ nhận dữ liệu và hàm, rồi vẽ. Nhờ vậy `@Preview` xem được ngay trong Android Studio, không cần chạy app.

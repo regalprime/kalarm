@@ -1,16 +1,16 @@
 package com.king.kalarm.alarm
 
 import com.king.kalarm.FakeTime
-import com.king.kalarm.features.alarm.domain.Alarm
-import com.king.kalarm.features.alarm.domain.AlarmRepository
-import com.king.kalarm.features.alarm.domain.AlarmSchedule
-import com.king.kalarm.features.alarm.domain.AlarmScheduler
-import com.king.kalarm.features.alarm.domain.DeleteAlarm
-import com.king.kalarm.features.alarm.domain.HandleAlarmFired
-import com.king.kalarm.features.alarm.domain.RescheduleAlarms
-import com.king.kalarm.features.alarm.domain.SaveAlarm
-import com.king.kalarm.features.alarm.domain.SetAlarmEnabled
-import com.king.kalarm.features.alarm.domain.SnoozeAlarm
+import com.king.kalarm.features.alarm.domain.model.Alarm
+import com.king.kalarm.features.alarm.domain.model.AlarmSchedule
+import com.king.kalarm.features.alarm.domain.repository.AlarmRepository
+import com.king.kalarm.features.alarm.domain.system.AlarmScheduler
+import com.king.kalarm.features.alarm.domain.usecase.DeleteAlarm
+import com.king.kalarm.features.alarm.domain.usecase.HandleAlarmFired
+import com.king.kalarm.features.alarm.domain.usecase.RescheduleAlarms
+import com.king.kalarm.features.alarm.domain.usecase.SaveAlarm
+import com.king.kalarm.features.alarm.domain.usecase.SetAlarmEnabled
+import com.king.kalarm.features.alarm.domain.usecase.SnoozeAlarm
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

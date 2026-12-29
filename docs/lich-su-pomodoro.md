@@ -1,5 +1,7 @@
 # Làm màn lịch sử Pomodoro (tab Focus)
 
+> Thư mục đã được chia lại (ui, domain, data). Đường dẫn trong bài này có thể là bản cũ; xem [cấu trúc hiện tại](kien-truc-android.md#2-cấu-trúc-thư-mục).
+
 > **Đã áp dụng vào code**, theo khuôn State/Event/ViewModel: tên file giờ là `FocusTracking...` thay cho `FocusHistory...`, và `uiState` thành `state`.
 
 Chưa hiểu vì sao viết vậy? Xem [giải thích cho người mới](giai-thich-lich-su-pomodoro.md).

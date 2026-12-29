@@ -60,12 +60,13 @@ WaterScreen ──(event)──► WaterViewModel ──► UseCase ──► Re
 
 ## 4. Khuôn mẫu: 4 file
 
-Ví dụ đếm ly nước, đã build thử. Đặt trong `shared/src/commonMain/kotlin/com/king/kalarm/features/water/presentation/`.
+Ví dụ đếm ly nước, đã build thử. Đặt trong `shared/src/commonMain/kotlin/com/king/kalarm/features/water/ui/`:
+cả bốn file đặt trong `features/water/ui/`.
 
 ### `WaterUiState.kt`
 
 ```kotlin
-package com.king.kalarm.features.water.presentation
+package com.king.kalarm.features.water.ui
 
 /** Mọi thứ màn hình cần để vẽ. */
 data class WaterUiState(
@@ -79,7 +80,7 @@ data class WaterUiState(
 ### `WaterEvent.kt`
 
 ```kotlin
-package com.king.kalarm.features.water.presentation
+package com.king.kalarm.features.water.ui
 
 /** Những việc người dùng làm trên màn hình. */
 sealed interface WaterEvent {
@@ -96,7 +97,7 @@ sealed interface WaterEffect {
 ### `WaterViewModel.kt`
 
 ```kotlin
-package com.king.kalarm.features.water.presentation
+package com.king.kalarm.features.water.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -136,7 +137,7 @@ class WaterViewModel : ViewModel() { // use case đưa vào đây: WaterViewMode
 ### `WaterScreen.kt`
 
 ```kotlin
-package com.king.kalarm.features.water.presentation
+package com.king.kalarm.features.water.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -203,7 +204,7 @@ private fun WaterPreview() {
 Thêm vào `AppModule.kt`:
 
 ```kotlin
-import com.king.kalarm.features.water.presentation.WaterViewModel
+import com.king.kalarm.features.water.ui.WaterViewModel
 
 viewModelOf(::WaterViewModel)   // trong sharedModule
 ```

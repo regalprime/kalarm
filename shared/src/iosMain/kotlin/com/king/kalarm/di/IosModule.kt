@@ -1,12 +1,12 @@
 package com.king.kalarm.di
 
-import com.king.kalarm.features.alarm.domain.Alarm
-import com.king.kalarm.features.alarm.domain.AlarmScheduler
 import com.king.kalarm.core.data.createDatabase
 import com.king.kalarm.core.data.createPreferences
-import com.king.kalarm.features.pomodoro.domain.PomodoroPhase
-import com.king.kalarm.features.pomodoro.domain.PomodoroReminder
-import com.king.kalarm.features.pomodoro.domain.PomodoroState
+import com.king.kalarm.features.alarm.domain.model.Alarm
+import com.king.kalarm.features.alarm.domain.system.AlarmScheduler
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroPhase
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroState
+import com.king.kalarm.features.pomodoro.domain.system.PomodoroReminder
 import org.koin.dsl.module
 
 val iosModule = module {

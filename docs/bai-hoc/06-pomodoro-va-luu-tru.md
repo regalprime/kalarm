@@ -14,7 +14,7 @@
 ```
 
 Toàn bộ luật nằm trong
-[PomodoroState.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/pomodoro/domain/PomodoroState.kt): không
+[PomodoroState.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/features/pomodoro/domain/model/PomodoroState.kt): không
 coroutine, không Android, không database. Đọc file này trước khi đọc phần còn lại.
 
 ## Mẹo quan trọng: lưu mốc kết thúc
@@ -31,7 +31,7 @@ còn AlarmManager lo việc báo hết giờ.
 |---|---|---|
 | Dạng | Khóa - giá trị | Bảng SQL |
 | Dùng cho | Cài đặt, trạng thái hiện tại | Danh sách, lịch sử, thống kê |
-| Trong dự án | [PomodoroPreferences.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/pomodoro/data/PomodoroPreferences.kt) | [AlarmDao.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/alarm/data/AlarmDao.kt) |
+| Trong dự án | [PomodoroPreferences.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/features/pomodoro/data/local/PomodoroPreferences.kt) | [AlarmDao.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/features/alarm/data/local/AlarmDao.kt) |
 
 Room kiểm tra câu SQL **lúc build**: gõ sai tên cột là không build được.
 
@@ -41,7 +41,7 @@ dùng cũ sẽ crash khi cập nhật. Lược đồ từng phiên bản nằm t
 ## Entity khác Domain model
 
 `AlarmEntity` (hình dạng trong bảng) và `Alarm` (hình dạng trong nghiệp vụ) là hai lớp, nối bằng
-[AlarmMapper.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/alarm/data/AlarmMapper.kt). SQLite không có kiểu "tập hợp các thứ
+[AlarmMapper.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/features/alarm/data/mapper/AlarmMapper.kt). SQLite không có kiểu "tập hợp các thứ
 trong tuần", nên mapper nén thành một số: bit 0 là thứ Hai, bit 6 là Chủ nhật. Phần còn lại của app không phải biết chuyện này.
 
 ## `expect` / `actual`

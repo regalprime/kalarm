@@ -57,13 +57,13 @@ Flow "lạnh": không ai nghe thì không chạy. Các phép biến đổi dùng
 | `stateIn(...)` | Biến thành `StateFlow`, luôn có giá trị hiện tại cho màn hình |
 
 Ví dụ hay nhất để đọc là `withTicks()` trong
-[PomodoroViewModel.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/pomodoro/presentation/PomodoroViewModel.kt).
+[PomodoroViewModel.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/features/pomodoro/ui/PomodoroViewModel.kt).
 
 ## `Mutex`: khi hai bên cùng sửa một thứ
 
 Lúc Pomodoro hết giờ, màn hình và AlarmManager có thể cùng gọi `completeIfDue()`. Không có khóa, cả hai đọc
 trạng thái cũ và một phiên bị tính thành hai. `mutex.withLock { }` cho vào từng người một. Xem
-[PomodoroController.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/pomodoro/domain/PomodoroController.kt)
+[PomodoroController.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/features/pomodoro/domain/PomodoroController.kt)
 và test "nhieu noi cung bao het gio thi chi tinh mot lan".
 
 ## Tự kiểm tra

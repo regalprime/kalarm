@@ -1,13 +1,13 @@
 package com.king.kalarm.pomodoro
 
 import androidx.datastore.preferences.core.mutablePreferencesOf
-import com.king.kalarm.features.pomodoro.data.toSettings
-import com.king.kalarm.features.pomodoro.data.toState
-import com.king.kalarm.features.pomodoro.data.write
-import com.king.kalarm.features.pomodoro.domain.PomodoroPhase
-import com.king.kalarm.features.pomodoro.domain.PomodoroSettings
-import com.king.kalarm.features.pomodoro.domain.PomodoroState
-import com.king.kalarm.features.pomodoro.domain.TimerStatus
+import com.king.kalarm.features.pomodoro.data.local.toSettings
+import com.king.kalarm.features.pomodoro.data.local.toState
+import com.king.kalarm.features.pomodoro.data.local.write
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroPhase
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroSettings
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroState
+import com.king.kalarm.features.pomodoro.domain.model.TimerStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes

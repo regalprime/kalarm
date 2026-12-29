@@ -14,11 +14,11 @@ import com.king.kalarm.NOTIFICATION_TIMER
 import com.king.kalarm.PENDING_INTENT_FLAGS
 import com.king.kalarm.R
 import com.king.kalarm.canUseExactAlarms
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroPhase
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroState
+import com.king.kalarm.features.pomodoro.domain.model.TimerStatus
+import com.king.kalarm.features.pomodoro.domain.system.PomodoroReminder
 import com.king.kalarm.openAppIntent
-import com.king.kalarm.features.pomodoro.domain.PomodoroPhase
-import com.king.kalarm.features.pomodoro.domain.PomodoroReminder
-import com.king.kalarm.features.pomodoro.domain.PomodoroState
-import com.king.kalarm.features.pomodoro.domain.TimerStatus
 
 /**
  * Không cần service chạy nền để đếm giờ: AlarmManager gọi dậy lúc hết giờ, còn đồng hồ

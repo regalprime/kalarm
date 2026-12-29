@@ -45,7 +45,7 @@ b!!.length              // "tôi chắc chắn": sai là crash, nên tránh
 ```
 
 Trong dự án: `Alarm.triggerAt: Instant?`, null nghĩa là báo thức đang tắt. Trong
-[AlarmUseCases.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/alarm/domain/AlarmUseCases.kt):
+[AlarmUseCases.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/features/alarm/domain/usecase/SaveAlarm.kt):
 
 ```kotlin
 val alarm = repository.get(id) ?: return null   // không tìm thấy thì thoát hàm

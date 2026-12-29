@@ -1,5 +1,7 @@
 # Hướng dẫn thực hành: chạy, sửa, debug, làm UI
 
+> Thư mục đã được chia lại (ui, domain, data). Đường dẫn trong bài này có thể là bản cũ; xem [cấu trúc hiện tại](kien-truc-android.md#2-cấu-trúc-thư-mục).
+
 File này trả lời "làm thế nào". Muốn hiểu "vì sao", đọc các [bài học](../README.md#bắt-đầu-học).
 
 - [1. Chạy app](#1-chạy-app)
@@ -62,11 +64,11 @@ Có hai module, và phần lớn thời gian bạn chỉ làm việc trong `shar
 |---|---|
 | Màu sắc toàn app | `core/ui/KalarmTheme.kt` |
 | Thanh tab bên dưới, thêm tab | `App.kt` |
-| Màn hình Pomodoro | `pomodoro/presentation/PomodoroScreen.kt` |
-| Hộp cài đặt Pomodoro | `pomodoro/presentation/PomodoroSettingsDialog.kt` |
-| Danh sách báo thức | `alarm/presentation/AlarmScreen.kt` |
-| Form thêm/sửa báo thức | `alarm/presentation/AlarmEditorSheet.kt` |
-| Màn hình lúc chuông reo | `alarm/presentation/RingingScreen.kt` |
+| Màn hình Pomodoro | `pomodoro/ui/PomodoroScreen.kt` |
+| Hộp cài đặt Pomodoro | `pomodoro/ui/component/PomodoroSettingsDialog.kt` |
+| Danh sách báo thức | `alarm/ui/AlarmScreen.kt` |
+| Form thêm/sửa báo thức | `alarm/ui/component/AlarmEditorSheet.kt` |
+| Màn hình lúc chuông reo | `alarm/ui/RingingScreen.kt` |
 | Chữ trên giao diện | `shared/src/commonMain/composeResources/values/strings.xml` |
 | Icon trong app | `shared/src/commonMain/composeResources/drawable/` |
 | Tên app, chữ trong **thông báo** | `androidApp/src/main/res/values/strings.xml` |
@@ -78,7 +80,7 @@ Có hai module, và phần lớn thời gian bạn chỉ làm việc trong `shar
 |---|---|---|
 | Thời gian Pomodoro mặc định (25/5/15) | `PomodoroSettings` | `pomodoro/domain/PomodoroState.kt` |
 | Giới hạn số phút được nhập | `MINUTES_RANGE` | `pomodoro/domain/PomodoroState.kt` |
-| Các nút chọn nhanh 10, 15, 20… phút | `NAP_PRESETS` | `alarm/presentation/AlarmEditorSheet.kt` |
+| Các nút chọn nhanh 10, 15, 20… phút | `NAP_PRESETS` | `alarm/ui/component/AlarmEditorSheet.kt` |
 | Thời gian báo lại (5 phút) | `SNOOZE_DURATION` | `alarm/domain/AlarmUseCases.kt` |
 | Cách tính lần reo kế tiếp | `nextTrigger` | `alarm/domain/Alarm.kt` |
 
@@ -238,7 +240,7 @@ Chạy `./gradlew :shared:testAndroidHostTest`, hoặc bấm ▶ cạnh hàm tes
 suspend fun restartCycle() = change { state, _ -> state.restartCycle() }
 ```
 
-**Bước 4. ViewModel** trong `pomodoro/presentation/PomodoroViewModel.kt`:
+**Bước 4. ViewModel** trong `pomodoro/ui/PomodoroViewModel.kt`:
 
 ```kotlin
 fun onRestartCycleClick() {

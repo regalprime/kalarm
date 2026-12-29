@@ -1,22 +1,22 @@
 package com.king.kalarm.di
 
-import com.king.kalarm.features.alarm.data.RoomAlarmRepository
-import com.king.kalarm.features.alarm.domain.AlarmRepository
-import com.king.kalarm.features.alarm.domain.DeleteAlarm
-import com.king.kalarm.features.alarm.domain.HandleAlarmFired
-import com.king.kalarm.features.alarm.domain.RescheduleAlarms
-import com.king.kalarm.features.alarm.domain.SaveAlarm
-import com.king.kalarm.features.alarm.domain.SetAlarmEnabled
-import com.king.kalarm.features.alarm.domain.SnoozeAlarm
-import com.king.kalarm.features.alarm.presentation.AlarmViewModel
 import com.king.kalarm.core.SystemTimeProvider
 import com.king.kalarm.core.TimeProvider
 import com.king.kalarm.core.data.AppDatabase
-import com.king.kalarm.features.focus_tracking.presentation.FocusTrackingViewModel
-import com.king.kalarm.features.pomodoro.data.DefaultPomodoroRepository
+import com.king.kalarm.features.alarm.data.repository.AlarmRepositoryImpl
+import com.king.kalarm.features.alarm.domain.repository.AlarmRepository
+import com.king.kalarm.features.alarm.domain.usecase.DeleteAlarm
+import com.king.kalarm.features.alarm.domain.usecase.HandleAlarmFired
+import com.king.kalarm.features.alarm.domain.usecase.RescheduleAlarms
+import com.king.kalarm.features.alarm.domain.usecase.SaveAlarm
+import com.king.kalarm.features.alarm.domain.usecase.SetAlarmEnabled
+import com.king.kalarm.features.alarm.domain.usecase.SnoozeAlarm
+import com.king.kalarm.features.alarm.ui.AlarmViewModel
+import com.king.kalarm.features.focus_tracking.ui.FocusTrackingViewModel
+import com.king.kalarm.features.pomodoro.data.repository.PomodoroRepositoryImpl
 import com.king.kalarm.features.pomodoro.domain.PomodoroController
-import com.king.kalarm.features.pomodoro.domain.PomodoroRepository
-import com.king.kalarm.features.pomodoro.presentation.PomodoroViewModel
+import com.king.kalarm.features.pomodoro.domain.repository.PomodoroRepository
+import com.king.kalarm.features.pomodoro.ui.PomodoroViewModel
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
@@ -37,8 +37,8 @@ val sharedModule = module {
 
     single { get<AppDatabase>().alarmDao() }
     single { get<AppDatabase>().focusSessionDao() }
-    singleOf(::RoomAlarmRepository) bind AlarmRepository::class
-    singleOf(::DefaultPomodoroRepository) bind PomodoroRepository::class
+    singleOf(::AlarmRepositoryImpl) bind AlarmRepository::class
+    singleOf(::PomodoroRepositoryImpl) bind PomodoroRepository::class
 
     factoryOf(::SaveAlarm)
     factoryOf(::SetAlarmEnabled)

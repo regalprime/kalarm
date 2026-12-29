@@ -26,7 +26,7 @@ Mọi thành phần và quyền đều phải khai báo trong
 ## Hai kiểu hẹn giờ
 
 Cả "sau 20 phút" và "lúc 6:30" cuối cùng đều thành **một thời điểm** (`Instant`). Hàm `nextTrigger` trong
-[Alarm.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/alarm/domain/Alarm.kt) lo việc đó; phần Android
+[Alarm.kt](../../shared/src/commonMain/kotlin/com/king/kalarm/features/alarm/domain/model/Alarm.kt) lo việc đó; phần Android
 chỉ biết "reo lúc này". Phân biệt ba kiểu thời gian:
 
 - `Instant`: một thời điểm tuyệt đối, giống nhau trên toàn thế giới.

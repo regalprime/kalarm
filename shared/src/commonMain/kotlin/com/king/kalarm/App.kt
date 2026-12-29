@@ -20,10 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.king.kalarm.TabIcon.Vector
 import com.king.kalarm.core.ui.KalarmTheme
-import com.king.kalarm.features.alarm.presentation.AlarmScreen
-import com.king.kalarm.features.focus_tracking.presentation.FocusTrackingScreen
-import com.king.kalarm.features.pomodoro.presentation.PomodoroScreen
-import com.king.kalarm.features.rewards.presentation.RewardsScreen
+import com.king.kalarm.features.alarm.ui.AlarmScreen
+import com.king.kalarm.features.focus_tracking.ui.FocusTrackingScreen
+import com.king.kalarm.features.pomodoro.ui.PomodoroScreen
+import com.king.kalarm.features.rewards.ui.RewardsScreen
 import kalarm.shared.generated.resources.Res
 import kalarm.shared.generated.resources.ic_alarm
 import kalarm.shared.generated.resources.ic_timer
