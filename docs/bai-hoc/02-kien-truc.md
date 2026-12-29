@@ -1,5 +1,7 @@
 # Bài 2: Kiến trúc của dự án
 
+Bản đầy đủ và mới nhất: [Kiến trúc của Kalarm](../kien-truc-android.md).
+
 ## Hai module
 
 | Module | Chứa gì |
@@ -63,10 +65,10 @@ Dự án Android thuần thường dùng Hilt: cùng ý tưởng, nhưng Hilt kh
 
 ## Theo dấu một cú bấm "Lưu"
 
-1. [AlarmEditorSheet](../../shared/src/commonMain/kotlin/com/king/kalarm/alarm/presentation/AlarmEditorSheet.kt) tạo `AlarmSchedule.After(20.minutes)` và gọi `onSave`.
-2. [AlarmViewModel.onSave](../../shared/src/commonMain/kotlin/com/king/kalarm/alarm/presentation/AlarmViewModel.kt) mở coroutine, gọi use case.
-3. [SaveAlarm](../../shared/src/commonMain/kotlin/com/king/kalarm/alarm/domain/AlarmUseCases.kt) tính giờ reo, lưu, rồi đặt lịch.
-4. [RoomAlarmRepository](../../shared/src/commonMain/kotlin/com/king/kalarm/alarm/data/RoomAlarmRepository.kt) đổi `Alarm` thành `AlarmEntity` và ghi vào SQLite.
+1. [AlarmEditorSheet](../../shared/src/commonMain/kotlin/com/king/kalarm/features/alarm/presentation/AlarmEditorSheet.kt) tạo `AlarmSchedule.After(20.minutes)` và gọi `onSave`; màn hình gửi `AlarmEvent.Saved`.
+2. [AlarmViewModel.onEvent](../../shared/src/commonMain/kotlin/com/king/kalarm/features/alarm/presentation/AlarmViewModel.kt) mở coroutine, gọi use case.
+3. [SaveAlarm](../../shared/src/commonMain/kotlin/com/king/kalarm/features/alarm/domain/AlarmUseCases.kt) tính giờ reo, lưu, rồi đặt lịch.
+4. [RoomAlarmRepository](../../shared/src/commonMain/kotlin/com/king/kalarm/features/alarm/data/RoomAlarmRepository.kt) đổi `Alarm` thành `AlarmEntity` và ghi vào SQLite.
 5. [AndroidAlarmScheduler](../../androidApp/src/main/kotlin/com/king/kalarm/alarm/AndroidAlarmScheduler.kt) gọi `AlarmManager`.
 6. Room thấy bảng đổi, `observeAll()` phát danh sách mới, màn hình tự vẽ lại. **Không ai gọi "refresh".**
 

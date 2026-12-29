@@ -1,7 +1,8 @@
 # Giải thích màn lịch sử Pomodoro (cho người học Kotlin từ con số 0)
 
 File này giải thích **vì sao** code trong [lich-su-pomodoro.md](lich-su-pomodoro.md) được viết như vậy.
-Làm theo file kia, đọc file này khi gặp chỗ không hiểu. Có so sánh với Flutter.
+Code đã được áp dụng vào dự án, tên giờ là `FocusTracking...` thay cho `FocusHistory...` và `state` thay cho `uiState`.
+Đọc file kia, đọc file này khi gặp chỗ không hiểu. Có so sánh với Flutter.
 
 Mục lục
 

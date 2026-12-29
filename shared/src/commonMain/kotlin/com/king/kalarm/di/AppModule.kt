@@ -12,6 +12,7 @@ import com.king.kalarm.features.alarm.presentation.AlarmViewModel
 import com.king.kalarm.core.SystemTimeProvider
 import com.king.kalarm.core.TimeProvider
 import com.king.kalarm.core.data.AppDatabase
+import com.king.kalarm.features.focus_tracking.presentation.FocusTrackingViewModel
 import com.king.kalarm.features.pomodoro.data.DefaultPomodoroRepository
 import com.king.kalarm.features.pomodoro.domain.PomodoroController
 import com.king.kalarm.features.pomodoro.domain.PomodoroRepository
@@ -49,6 +50,7 @@ val sharedModule = module {
 
     viewModelOf(::AlarmViewModel)
     viewModelOf(::PomodoroViewModel)
+    viewModelOf(::FocusTrackingViewModel)
 }
 
 /**

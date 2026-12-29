@@ -1,5 +1,7 @@
 # Làm màn lịch sử Pomodoro (tab Focus)
 
+> **Đã áp dụng vào code**, theo khuôn State/Event/ViewModel: tên file giờ là `FocusTracking...` thay cho `FocusHistory...`, và `uiState` thành `state`.
+
 Chưa hiểu vì sao viết vậy? Xem [giải thích cho người mới](giai-thich-lich-su-pomodoro.md).
 
 Màn này liệt kê các **phiên tập trung đã hoàn thành**, gom theo ngày, kèm tổng số phiên và số phút.

@@ -2,9 +2,7 @@ package com.king.kalarm.features.alarm.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.king.kalarm.features.alarm.domain.Alarm
 import com.king.kalarm.features.alarm.domain.AlarmRepository
-import com.king.kalarm.features.alarm.domain.AlarmSchedule
 import com.king.kalarm.features.alarm.domain.AlarmScheduler
 import com.king.kalarm.features.alarm.domain.DeleteAlarm
 import com.king.kalarm.features.alarm.domain.SaveAlarm
@@ -19,15 +17,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-
-/** @property ringsIn còn bao lâu thì reo; null nếu đang tắt. */
-data class AlarmItem(val alarm: Alarm, val ringsIn: Duration?)
-
-data class AlarmUiState(
-    val isSupported: Boolean,
-    val isLoading: Boolean = true,
-    val items: List<AlarmItem> = emptyList(),
-)
 
 class AlarmViewModel(
     repository: AlarmRepository,
@@ -49,7 +38,7 @@ class AlarmViewModel(
     // combine chạy lại khi MỘT TRONG HAI nguồn đổi: danh sách báo thức hoặc thời gian.
     // StateFlow bỏ qua giá trị trùng, nhưng ringsIn đổi liên tục nên làm tròn về phút
     // để màn hình chỉ vẽ lại mỗi phút.
-    val uiState: StateFlow<AlarmUiState> = combine(repository.observeAll(), ticks) { alarms, _ ->
+    val state: StateFlow<AlarmUiState> = combine(repository.observeAll(), ticks) { alarms, _ ->
         val now = time.now()
         AlarmUiState(
             isSupported = scheduler.isSupported,
@@ -62,16 +51,14 @@ class AlarmViewModel(
         initialValue = AlarmUiState(isSupported = scheduler.isSupported),
     )
 
-    fun onSave(id: Long, label: String, schedule: AlarmSchedule) {
-        viewModelScope.launch { saveAlarm(id, label, schedule) }
-    }
-
-    fun onToggle(alarm: Alarm, enabled: Boolean) {
-        viewModelScope.launch { setAlarmEnabled(alarm, enabled) }
-    }
-
-    fun onDelete(id: Long) {
-        viewModelScope.launch { deleteAlarm(id) }
+    fun onEvent(event: AlarmEvent) {
+        viewModelScope.launch {
+            when (event) {
+                is AlarmEvent.Saved -> saveAlarm(event.id, event.label, event.schedule)
+                is AlarmEvent.Toggled -> setAlarmEnabled(event.alarm, event.enabled)
+                is AlarmEvent.Deleted -> deleteAlarm(event.id)
+            }
+        }
     }
 }
 

@@ -28,4 +28,7 @@ interface FocusSessionDao {
             "FROM focus_sessions WHERE finishedAtMillis >= :startMillis",
     )
     fun observeStatsSince(startMillis: Long): Flow<FocusStatsRow>
+
+    @Query("SELECT * FROM focus_sessions ORDER BY finishedAtMillis DESC")
+    fun observeAll(): Flow<List<FocusSessionEntity>>
 }

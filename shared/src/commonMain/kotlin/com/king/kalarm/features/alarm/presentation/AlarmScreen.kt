@@ -70,7 +70,7 @@ private const val NEW_ALARM_ID = 0L
 
 @Composable
 fun AlarmScreen(viewModel: AlarmViewModel = koinViewModel()) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     // null: đóng; 0: đang thêm mới; số khác: đang sửa báo thức có id đó.
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -78,8 +78,7 @@ fun AlarmScreen(viewModel: AlarmViewModel = koinViewModel()) {
         state = state,
         onAdd = { editingId = NEW_ALARM_ID },
         onEdit = { editingId = it.id },
-        onToggle = viewModel::onToggle,
-        onDelete = { viewModel.onDelete(it.id) },
+        onEvent = viewModel::onEvent,
     )
 
     editingId?.let { id ->
@@ -90,7 +89,7 @@ fun AlarmScreen(viewModel: AlarmViewModel = koinViewModel()) {
                 initial = alarm,
                 onDismiss = { editingId = null },
                 onSave = { label, schedule ->
-                    viewModel.onSave(id, label, schedule)
+                    viewModel.onEvent(AlarmEvent.Saved(id, label, schedule))
                     editingId = null
                 },
             )
@@ -103,8 +102,7 @@ private fun AlarmContent(
     state: AlarmUiState,
     onAdd: () -> Unit,
     onEdit: (Alarm) -> Unit,
-    onToggle: (Alarm, Boolean) -> Unit,
-    onDelete: (Alarm) -> Unit,
+    onEvent: (AlarmEvent) -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         when {
@@ -122,8 +120,8 @@ private fun AlarmContent(
                     AlarmRow(
                         item = item,
                         onClick = { onEdit(item.alarm) },
-                        onToggle = { onToggle(item.alarm, it) },
-                        onDelete = { onDelete(item.alarm) },
+                        onToggle = { onEvent(AlarmEvent.Toggled(item.alarm, it)) },
+                        onDelete = { onEvent(AlarmEvent.Deleted(item.alarm.id)) },
                     )
                 }
             }
@@ -238,7 +236,7 @@ private fun AlarmContentPreview() {
                     ),
                 ),
             ),
-            onAdd = {}, onEdit = {}, onToggle = { _, _ -> }, onDelete = {},
+            onAdd = {}, onEdit = {}, onEvent = {},
         )
     }
 }

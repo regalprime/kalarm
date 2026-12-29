@@ -3,6 +3,7 @@ package com.king.kalarm.features.pomodoro.data
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import com.king.kalarm.features.pomodoro.domain.FocusSession
 import com.king.kalarm.features.pomodoro.domain.FocusStats
 import com.king.kalarm.features.pomodoro.domain.PomodoroRepository
 import com.king.kalarm.features.pomodoro.domain.PomodoroSettings
@@ -41,4 +42,9 @@ class DefaultPomodoroRepository(
     override fun observeStatsSince(start: Instant): Flow<FocusStats> =
         sessions.observeStatsSince(start.toEpochMilliseconds())
             .map { FocusStats(sessions = it.sessions, minutes = it.minutes) }
+
+    override fun observeSessions(): Flow<List<FocusSession>> =
+        sessions.observeAll().map { rows ->
+            rows.map { FocusSession(it.id, Instant.fromEpochMilliseconds(it.finishedAtMillis), it.minutes) }
+        }
 }

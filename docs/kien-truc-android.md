@@ -1,194 +1,219 @@
-# Kiến trúc Android: doanh nghiệp tổ chức code thế nào
+# Kiến trúc của Kalarm
 
-Viết cho người đã biết Flutter với Clean Architecture. Ví dụ lấy từ tính năng **báo thức** của dự án này.
+**Clean Architecture chia theo tính năng, phần UI theo MVI** (State, Event, ViewModel).
+Viết cho người đã biết Flutter với Bloc.
 
-## 1. Trả lời ngắn
+1. [Ý tưởng trong một phút](#1-ý-tưởng-trong-một-phút)
+2. [Cấu trúc thư mục](#2-cấu-trúc-thư-mục)
+3. [Ba tầng](#3-ba-tầng)
+4. [Tầng UI: State, Event, ViewModel, Screen](#4-tầng-ui)
+5. [Theo một cú bấm từ đầu đến cuối](#5-theo-một-cú-bấm-lưu)
+6. [Ba màn, ba dạng](#6-ba-màn-ba-dạng)
+7. [Nối các mảnh: Koin và phần riêng của Android, iOS](#7-nối-các-mảnh)
+8. [Thêm tính năng mới](#8-thêm-tính-năng-mới)
+9. [So với doanh nghiệp lớn](#9-so-với-doanh-nghiệp-lớn)
 
-Không có một kiến trúc bắt buộc. Ba tên bạn sẽ gặp nhiều nhất, và chúng **ghép với nhau** chứ không loại trừ nhau:
-
-| Tên | Trả lời câu hỏi | Flutter tương đương |
-|---|---|---|
-| **MVVM** | Màn hình nói chuyện với logic thế nào? | Cubit |
-| **MVI** | Như MVVM, nhưng mọi hành động gom thành một kiểu "sự kiện" | Bloc |
-| **Clean Architecture** | Chia tầng ra sao, ai được phụ thuộc ai? | domain / data / presentation |
-
-Google có [hướng dẫn kiến trúc chính thức](https://developer.android.com/topic/architecture):
-tầng **UI** (màn hình + ViewModel), tầng **data** (repository), và tầng **domain** (use case) **không bắt buộc**.
-
-Kalarm dùng **MVVM + Clean Architecture**, chia theo tính năng.
-
-### Hai "trường phái" khác nhau ở đâu
+## 1. Ý tưởng trong một phút
 
 ```
-Theo Google:           UI  ──►  domain (tùy chọn)  ──►  data
-                       interface và impl của repository đều nằm ở data
-
-Clean Architecture:    UI  ──►  domain  ◄──  data
-                       interface nằm ở domain, impl nằm ở data
+            event                 gọi                 gọi
+  Screen ─────────► ViewModel ─────────► UseCase ─────────► Repository ─────► Room / DataStore
+    ▲                   │
+    └───────state───────┘
 ```
 
-Kiểu bạn mô tả bên Flutter (`repository impl` implement từ `repository` ở domain) là kiểu thứ hai, và Kalarm cũng vậy.
+- **State đi xuống, event đi lên.** UI không tự sửa dữ liệu.
+- **Nghiệp vụ không biết UI và database tồn tại.**
 
-## 2. Đối chiếu từng mảnh với Flutter
+| Flutter (Bloc) | Ở đây |
+|---|---|
+| `State` | `XxxUiState` |
+| `Event` | `XxxEvent` |
+| `Bloc` | `XxxViewModel` |
+| `add(event)` | `onEvent(event)` |
+| `BlocBuilder` | `collectAsStateWithLifecycle()` |
+| `BlocProvider` + `get_it` | Koin + `koinViewModel()` |
+| use case `call()` | use case `operator fun invoke` |
+| `RepositoryImpl` | `RoomAlarmRepository`, `DefaultPomodoroRepository` |
 
-| Flutter | Android | Trong Kalarm |
-|---|---|---|
-| `xxx_screen.dart` | `XxxScreen.kt` (`@Composable`) | `AlarmScreen.kt` |
-| `xxx_state.dart` | `data class XxxUiState` | `AlarmUiState` (nằm trong file ViewModel) |
-| `xxx_cubit.dart` | `XxxViewModel.kt` | `AlarmViewModel.kt` |
-| `xxx_event.dart` (Bloc) | `sealed interface XxxEvent` | không dùng |
-| `BlocBuilder` | `collectAsStateWithLifecycle()` | trong `AlarmScreen` |
-| use case (`call()`) | use case (`operator fun invoke`) | `AlarmUseCases.kt` |
-| `abstract class Repository` | `interface XxxRepository` | `AlarmPorts.kt` |
-| `RepositoryImpl` | `XxxRepositoryImpl` hoặc đặt theo công nghệ | `RoomAlarmRepository` |
-| data source | DAO (Room), API service (Retrofit/Ktor) | `AlarmDao` |
-| model có `fromJson` | `Entity` / `Dto` + hàm mapper | `AlarmEntity`, `AlarmMapper.kt` |
-| `get_it` | Hilt (thuần Android) hoặc Koin (đa nền tảng) | Koin, `AppModule.kt` |
-
-## 3. Cấu trúc thư mục
+## 2. Cấu trúc thư mục
 
 ```
-features/alarm/
-├── presentation/          "hiện ra sao"
-│   ├── AlarmScreen.kt
-│   ├── AlarmEditorSheet.kt
-│   └── AlarmViewModel.kt        (chứa cả AlarmUiState)
-├── domain/                "app làm gì"  -- Kotlin thuần, không biết Room hay Android
-│   ├── Alarm.kt
-│   ├── AlarmPorts.kt            (interface AlarmRepository, AlarmScheduler)
-│   └── AlarmUseCases.kt
-└── data/                  "lưu ở đâu"
-    ├── AlarmDao.kt
-    ├── AlarmMapper.kt
-    └── RoomAlarmRepository.kt
+shared/src/commonMain/kotlin/com/king/kalarm/
+├── App.kt                    4 tab
+├── core/                     dùng chung: TimeProvider, database, theme
+├── di/AppModule.kt           đăng ký Koin
+└── features/
+    ├── alarm/
+    │   ├── presentation/     AlarmScreen, AlarmUiState, AlarmEvent, AlarmViewModel
+    │   ├── domain/           Alarm, AlarmPorts (interface), AlarmUseCases
+    │   └── data/             AlarmDao, AlarmMapper, RoomAlarmRepository
+    ├── pomodoro/
+    │   ├── presentation/     PomodoroScreen, ...UiState, ...Event, ...ViewModel
+    │   ├── domain/           PomodoroState, PomodoroController, PomodoroPorts
+    │   └── data/             FocusSessionDao, PomodoroPreferences, DefaultPomodoroRepository
+    ├── focus_tracking/
+    │   └── presentation/     FocusTrackingScreen, ...UiState, ...ViewModel
+    └── rewards/
+        └── presentation/     vòng quay, chỉ có UI
+
+androidApp/                   AlarmManager, Service, Receiver, thông báo
+shared/src/androidMain, iosMain/   tạo database, DataStore cho từng nền tảng
 ```
 
-**Tách `UiState` ra file riêng được không?** Được, hai cách đều phổ biến. Kotlin không bắt mỗi class một file.
-Thường state nhỏ thì để chung với ViewModel; dài quá thì tách ra `AlarmUiState.kt` (cùng thư mục, cùng `package`,
-nên không phải sửa import nào).
+Chia **theo tính năng trước, theo tầng sau**: sửa báo thức thì chỉ mở `features/alarm/`.
 
-## 4. Theo một cú bấm "Lưu" từ đầu đến cuối
+`focus_tracking` không có `domain` và `data` riêng: nó đọc dữ liệu của Pomodoro qua `PomodoroRepository`.
+Tính năng chỉ tạo tầng nào thật sự cần. `rewards` không có ViewModel vì trạng thái chỉ là hiệu ứng quay,
+giữ bằng `remember`.
+
+## 3. Ba tầng
 
 ```
-AlarmEditorSheet ─► AlarmScreen ─► AlarmViewModel ─► SaveAlarm ─► AlarmRepository ◄─ RoomAlarmRepository ─► AlarmDao
-   (bấm nút)                          (onSave)       (use case)     (interface)            (impl)           (SQLite)
-                                                        └──────► AlarmScheduler ◄─ AndroidAlarmScheduler
+presentation ──► domain ◄── data, androidApp
 ```
 
-**① Screen** chỉ báo lại "người dùng vừa làm gì":
+| Tầng | Trả lời | Được biết | Không được biết |
+|---|---|---|---|
+| `presentation` | hiện ra sao | domain | DAO, SQL |
+| `domain` | app làm gì | chỉ Kotlin thuần | Compose, Room, Android |
+| `data` | lưu ở đâu | domain | màn hình |
+
+**Vì sao domain ở giữa?** Đổi Room sang server, hay đổi giao diện, thì quy tắc "đủ 4 phiên thì nghỉ dài"
+không phải sửa.
+
+**Domain cần đặt lịch nhưng không được biết `AlarmManager`.** Nó khai báo điều nó cần, tầng ngoài làm:
 
 ```kotlin
-onSave = { label, schedule -> viewModel.onSave(id, label, schedule) }
+// domain
+interface AlarmScheduler { fun schedule(alarm: Alarm) /* ... */ }
+
+// androidApp
+class AndroidAlarmScheduler(...) : AlarmScheduler { ... }
 ```
 
-**② ViewModel** mở coroutine rồi giao cho use case:
+Đây là *Dependency Inversion*. Nhờ vậy test chạy được với bản giả, không cần điện thoại.
+
+Kiểm tra nhanh: mở file trong `domain/`, thấy `import android...`, `androidx.room` hay `.data.` là sai tầng.
+
+## 4. Tầng UI
+
+### State: mọi thứ cần để vẽ
 
 ```kotlin
-fun onSave(id: Long, label: String, schedule: AlarmSchedule) {
-    viewModelScope.launch { saveAlarm(id, label, schedule) }
+data class AlarmUiState(
+    val isSupported: Boolean,
+    val isLoading: Boolean = true,
+    val items: List<AlarmItem> = emptyList(),
+)
+```
+
+Giá trị đã tính sẵn (ví dụ `ringsIn`), Screen không phải suy nghĩ.
+
+### Event: mọi việc người dùng làm
+
+```kotlin
+sealed interface AlarmEvent {
+    data class Saved(val id: Long, val label: String, val schedule: AlarmSchedule) : AlarmEvent
+    data class Toggled(val alarm: Alarm, val enabled: Boolean) : AlarmEvent
+    data class Deleted(val id: Long) : AlarmEvent
 }
 ```
 
-**③ Use case** chứa quy tắc nghiệp vụ (rút gọn):
+`sealed` nghĩa là danh sách con đã đóng: thêm event mà quên xử lý trong `when` thì **không build được**.
+
+### ViewModel: nhận event, phát state
 
 ```kotlin
-class SaveAlarm(private val repository: AlarmRepository, private val scheduler: AlarmScheduler, ...) {
-    suspend operator fun invoke(id: Long, label: String, schedule: AlarmSchedule) {
-        val alarm = Alarm(...)                  // tính giờ reo
-        val savedId = repository.save(alarm)    // lưu trước để có id
-        scheduler.schedule(alarm.copy(id = savedId))
+val state: StateFlow<AlarmUiState> = combine(repository.observeAll(), ticks) { ... }.stateIn(...)
+
+fun onEvent(event: AlarmEvent) {
+    viewModelScope.launch {
+        when (event) {
+            is AlarmEvent.Saved -> saveAlarm(event.id, event.label, event.schedule)
+            is AlarmEvent.Toggled -> setAlarmEnabled(event.alarm, event.enabled)
+            is AlarmEvent.Deleted -> deleteAlarm(event.id)
+        }
     }
 }
 ```
 
-`operator fun invoke` cho phép gọi `saveAlarm(...)` như gọi hàm, giống `call()` bên Dart.
+Khác Bloc một điểm: ở đây không `emit`. State được **suy ra từ database**: ghi xong, `Flow` tự phát, state tự đổi.
+Màn không có database thì giữ state trong `MutableStateFlow` (xem [khuôn mẫu](khuon-mau-man-hinh.md)).
 
-**④ Repository**: domain chỉ có bản cam kết, data hiện thực.
+### Screen: nối và vẽ
 
 ```kotlin
-// domain
-interface AlarmRepository { suspend fun save(alarm: Alarm): Long }
-
-// data
-class RoomAlarmRepository(private val dao: AlarmDao) : AlarmRepository {
-    override suspend fun save(alarm: Alarm): Long { /* đổi sang Entity rồi ghi */ }
+@Composable
+fun AlarmScreen(viewModel: AlarmViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    AlarmContent(state = state, onEvent = viewModel::onEvent, ...)
 }
 ```
 
-**⑤ Đường về** không ai phải gọi: bảng đổi → `observeAll()` (Flow) phát danh sách mới →
-ViewModel tạo `AlarmUiState` mới → Screen vẽ lại.
+`Screen` lấy ViewModel. `Content` chỉ nhận dữ liệu và hàm, nên xem Preview được.
 
-### Ai nối interface với impl?
+**Không phải thứ gì cũng vào ViewModel.** "Bottom sheet đang mở cho báo thức nào" là chuyện riêng của giao diện,
+nằm trong Screen bằng `rememberSaveable`.
+
+## 5. Theo một cú bấm "Lưu"
+
+1. `AlarmEditorSheet` gọi `onSave(label, schedule)`.
+2. `AlarmScreen` đổi thành `viewModel.onEvent(AlarmEvent.Saved(id, label, schedule))`.
+3. `AlarmViewModel` gọi use case `saveAlarm(...)`.
+4. `SaveAlarm` tính giờ reo, gọi `repository.save`, rồi `scheduler.schedule`.
+5. `RoomAlarmRepository` đổi `Alarm` thành `AlarmEntity` và ghi qua `AlarmDao`.
+6. `AndroidAlarmScheduler` đặt lịch bằng `AlarmManager`.
+7. Bảng đổi → `observeAll()` phát → `state` mới → màn vẽ lại. Không ai gọi "refresh".
+
+## 6. Ba màn, ba dạng
+
+| Màn | Event | Logic nằm ở | Vì sao |
+|---|---|---|---|
+| Alarm | có | nhiều use case | mỗi việc ghi có quy tắc riêng, độc lập |
+| Pomodoro | có | một `PomodoroController` | mọi hành động sửa **cùng một** trạng thái, phải chung một khóa (`Mutex`) |
+| Focus | không | ViewModel + `groupByDay` | chỉ đọc |
+
+Kiến trúc là khuôn, không phải thủ tục: không tạo `Event` rỗng hay use case chỉ gọi lại một hàm repository.
+Đội nào bắt buộc đủ tầng cho đồng nhất thì theo quy ước của đội.
+
+## 7. Nối các mảnh
 
 ```kotlin
-singleOf(::RoomAlarmRepository) bind AlarmRepository::class   // ai xin interface thì đưa bản này
+// di/AppModule.kt (dùng chung)
+singleOf(::RoomAlarmRepository) bind AlarmRepository::class
 factoryOf(::SaveAlarm)
 viewModelOf(::AlarmViewModel)
 ```
 
-## 5. Quy tắc phụ thuộc
+- `single`: một đối tượng cho cả app. `factory`: mỗi lần xin một cái mới. `viewModelOf`: sống theo màn hình.
+- Phần mỗi nền tảng tự cung cấp (database, DataStore, lịch báo thức) nằm ở `androidModule`
+  trong `KalarmApplication.kt` và `iosModule` trong `IosModule.kt`.
 
-```
-presentation ──► domain ◄── data
-```
+## 8. Thêm tính năng mới
 
-- `domain` không import gì của `presentation`, `data`, Room hay Android.
-- `presentation` không gọi DAO.
-- Cách kiểm tra nhanh: mở một file trong `domain/`, nhìn phần `import`. Thấy `androidx.room` hay `android.*` là sai tầng.
-
-## 6. MVVM và MVI khác nhau thế nào
-
-MVVM (Kalarm đang dùng): mỗi hành động là một hàm.
-
-```kotlin
-viewModel.onSave(...)
-viewModel.onDelete(id)
-```
-
-MVI (giống Bloc): một cửa vào duy nhất.
-
-```kotlin
-sealed interface AlarmEvent {
-    data class Delete(val id: Long) : AlarmEvent
-    data class Toggle(val alarm: Alarm, val enabled: Boolean) : AlarmEvent
-}
-
-fun onEvent(event: AlarmEvent) = when (event) {
-    is AlarmEvent.Delete -> ...
-    is AlarmEvent.Toggle -> ...
-}
-```
-
-MVI dễ ghi log và theo dõi mọi thay đổi, đổi lại phải viết nhiều hơn. Màn hình ít hành động thì MVVM là đủ.
-
-## 7. Thực tế khác "sách" ở đâu
-
-**Không phải việc gì cũng qua use case.** `AlarmViewModel` đọc danh sách thẳng từ `repository.observeAll()`,
-chỉ các thao tác *ghi* có quy tắc (lưu, bật tắt, xóa) mới có use case. Một use case chỉ gọi lại đúng một hàm
-repository thì không thêm gì. Có đội bắt buộc mọi thứ qua use case cho đồng nhất: hãy theo quy ước của đội.
-
-**Dự án lớn chia thành nhiều module Gradle**, không chỉ thư mục:
-
-```
-:app
-:feature:alarm      :feature:pomodoro
-:core:data          :core:domain        :core:ui
-```
-
-Lợi ích: build nhanh hơn, và module này không lỡ tay import được ruột module kia. App cỡ Kalarm chưa cần.
-
-**Dự án cũ** có thể còn XML + Fragment thay cho Compose, `LiveData` thay cho `StateFlow`, hoặc MVP.
-Đi làm bạn vẫn có thể gặp, nhưng dự án mới thường dùng Compose và Flow.
-
-## 8. Công thức thêm một tính năng mới
-
-1. `domain`: data class và `interface` repository.
+1. `domain`: data class, `interface` repository.
 2. `data`: DAO hoặc API, mapper, repository impl.
-3. `domain`: use case, nếu có quy tắc nghiệp vụ.
-4. `presentation`: `UiState` → `ViewModel` → `Screen`.
-5. `di`: đăng ký trong `AppModule.kt`.
+3. `domain`: use case, nếu có quy tắc.
+4. `presentation`: `UiState` → `Event` → `ViewModel` → `Screen`.
+5. `di`: đăng ký Koin. Quên bước này thì build qua nhưng app văng khi mở màn.
 6. Test use case và logic bằng repository giả.
 
-Tập làm: [màn lịch sử Pomodoro](lich-su-pomodoro.md) đi đúng các bước này (không cần use case vì chỉ đọc).
+Mẫu 4 file để sao chép: [khuôn mẫu màn hình](khuon-mau-man-hinh.md).
 
-Đọc thêm: [giải thích cho người mới](giai-thich-lich-su-pomodoro.md) · [bài 2](bai-hoc/02-kien-truc.md)
+## 9. So với doanh nghiệp lớn
+
+Không có chuẩn chung. Nền phổ biến là [hướng dẫn chính thức của Google](https://developer.android.com/topic/architecture)
+(UI, domain không bắt buộc, data), state đi một chiều bằng ViewModel và Flow.
+
+Khác một điểm: theo Google, interface repository nằm ở tầng `data`. Ở đây nó nằm ở `domain` (kiểu Clean Architecture,
+giống cách bạn làm bên Flutter).
+
+Dự án lớn thường thêm, Kalarm chưa cần:
+
+- Chia module Gradle (`:core:*`, `:feature:*`) để build nhanh và chặn import chéo.
+- Hilt thay Koin nếu chỉ làm Android (Hilt không chạy trên iOS).
+- Xử lý lỗi và loading trong state khi gọi mạng.
+- CI chạy test và lint.
+
+Đọc thêm: [giải thích cho người mới](giai-thich-lich-su-pomodoro.md)

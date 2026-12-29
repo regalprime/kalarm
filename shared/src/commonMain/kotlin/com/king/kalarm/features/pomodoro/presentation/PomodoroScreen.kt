@@ -49,14 +49,12 @@ import org.koin.compose.viewmodel.koinViewModel
 /** Phần "có trạng thái": lấy ViewModel, nối dữ liệu và hành động vào phần vẽ. */
 @Composable
 fun PomodoroScreen(viewModel: PomodoroViewModel = koinViewModel()) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     var showSettings by rememberSaveable { mutableStateOf(false) }
 
     PomodoroContent(
         state = state,
-        onStartPause = viewModel::onStartPauseClick,
-        onReset = viewModel::onResetClick,
-        onSkip = viewModel::onSkipClick,
+        onEvent = viewModel::onEvent,
         onOpenSettings = { showSettings = true },
     )
 
@@ -65,7 +63,7 @@ fun PomodoroScreen(viewModel: PomodoroViewModel = koinViewModel()) {
             initial = state.settings,
             onDismiss = { showSettings = false },
             onSave = {
-                viewModel.onSettingsSave(it)
+                viewModel.onEvent(PomodoroEvent.SettingsSaved(it))
                 showSettings = false
             },
         )
@@ -76,9 +74,7 @@ fun PomodoroScreen(viewModel: PomodoroViewModel = koinViewModel()) {
 @Composable
 private fun PomodoroContent(
     state: PomodoroUiState,
-    onStartPause: () -> Unit,
-    onReset: () -> Unit,
-    onSkip: () -> Unit,
+    onEvent: (PomodoroEvent) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     Column(
@@ -109,7 +105,7 @@ private fun PomodoroContent(
             }
         }
 
-        Button(onClick = onStartPause) {
+        Button(onClick = { onEvent(PomodoroEvent.StartPauseClicked) }) {
             Text(
                 stringResource(
                     when {
@@ -121,10 +117,10 @@ private fun PomodoroContent(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onReset, enabled = state.isRunning || state.isPaused) {
+            OutlinedButton(onClick = { onEvent(PomodoroEvent.ResetClicked) }, enabled = state.isRunning || state.isPaused) {
                 Text(stringResource(Res.string.reset))
             }
-            OutlinedButton(onClick = onSkip) { Text(stringResource(Res.string.skip)) }
+            OutlinedButton(onClick = { onEvent(PomodoroEvent.SkipClicked) }) { Text(stringResource(Res.string.skip)) }
         }
         Text(stringResource(Res.string.today_stats, state.today.sessions, state.today.minutes))
     }
@@ -145,7 +141,7 @@ private fun PomodoroContentPreview() {
     KalarmTheme {
         PomodoroContent(
             state = PomodoroUiState(isRunning = true, remaining = 12.minutes, progress = 0.48f),
-            onStartPause = {}, onReset = {}, onSkip = {}, onOpenSettings = {},
+            onEvent = {}, onOpenSettings = {},
         )
     }
 }

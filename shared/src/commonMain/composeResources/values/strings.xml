@@ -61,4 +61,10 @@
     <string name="wheel_won">Chúc mừng! Bạn trúng</string>
     <string name="wheel_again">Quay tiếp</string>
     <string name="wheel_close">Đóng</string>
+    <string name="history_empty">Chưa có phiên nào. Hoàn thành một phiên Pomodoro để thấy ở đây.</string>
+    <string name="history_total">Tổng cộng</string>
+    <string name="history_summary">%1$d phiên · %2$d phút</string>
+    <string name="history_today">Hôm nay</string>
+    <string name="history_yesterday">Hôm qua</string>
+    <string name="history_finished_at">Xong lúc %1$s</string>
 </resources>

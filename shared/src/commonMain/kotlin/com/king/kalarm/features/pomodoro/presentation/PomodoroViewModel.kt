@@ -3,14 +3,10 @@ package com.king.kalarm.features.pomodoro.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.king.kalarm.core.TimeProvider
-import com.king.kalarm.features.pomodoro.domain.FocusStats
 import com.king.kalarm.features.pomodoro.domain.PomodoroController
-import com.king.kalarm.features.pomodoro.domain.PomodoroPhase
 import com.king.kalarm.features.pomodoro.domain.PomodoroRepository
-import com.king.kalarm.features.pomodoro.domain.PomodoroSettings
 import com.king.kalarm.features.pomodoro.domain.PomodoroState
 import com.king.kalarm.features.pomodoro.domain.TimerStatus
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,19 +21,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 
-/** Mọi thứ màn hình cần để vẽ, đã tính sẵn. Màn hình không phải suy nghĩ gì thêm. */
-data class PomodoroUiState(
-    val phase: PomodoroPhase = PomodoroPhase.Focus,
-    val isRunning: Boolean = false,
-    val isPaused: Boolean = false,
-    val remaining: Duration = Duration.ZERO,
-    /** Phần thời gian còn lại, từ 1 (đầy) về 0 (hết giờ). */
-    val progress: Float = 1f,
-    val completedFocus: Int = 0,
-    val settings: PomodoroSettings = PomodoroSettings(),
-    val today: FocusStats = FocusStats(),
-)
-
 /**
  * Cầu nối giữa domain và giao diện. ViewModel sống qua việc xoay màn hình.
  *
@@ -51,7 +34,7 @@ class PomodoroViewModel(
     repository: PomodoroRepository,
 ) : ViewModel() {
 
-    val uiState: StateFlow<PomodoroUiState> = combine(
+    val state: StateFlow<PomodoroUiState> = combine(
         controller.state.withTicks(),
         controller.settings,
         repository.observeStatsSince(startOfToday()),
@@ -64,23 +47,17 @@ class PomodoroViewModel(
         initialValue = PomodoroUiState(),
     )
 
-    fun onStartPauseClick() {
+    fun onEvent(event: PomodoroEvent) {
         // Coroutine chạy trong viewModelScope tự hủy khi ViewModel bị hủy.
         viewModelScope.launch {
-            if (uiState.value.isRunning) controller.pause() else controller.start()
+            when (event) {
+                PomodoroEvent.StartPauseClicked ->
+                    if (state.value.isRunning) controller.pause() else controller.start()
+                PomodoroEvent.ResetClicked -> controller.reset()
+                PomodoroEvent.SkipClicked -> controller.skip()
+                is PomodoroEvent.SettingsSaved -> controller.updateSettings(event.settings)
+            }
         }
-    }
-
-    fun onResetClick() {
-        viewModelScope.launch { controller.reset() }
-    }
-
-    fun onSkipClick() {
-        viewModelScope.launch { controller.skip() }
-    }
-
-    fun onSettingsSave(settings: PomodoroSettings) {
-        viewModelScope.launch { controller.updateSettings(settings) }
     }
 
     /**
@@ -104,33 +81,4 @@ class PomodoroViewModel(
         val zone = time.zone()
         return time.now().toLocalDateTime(zone).date.atStartOfDayIn(zone)
     }
-}
-
-internal fun PomodoroState.toUiState(
-    now: Instant,
-    settings: PomodoroSettings,
-    today: FocusStats,
-): PomodoroUiState {
-    // Khai báo tách cặp (destructuring): nhận hai giá trị một lúc.
-    val (remaining, total) = when (timer) {
-        TimerStatus.Idle -> settings.durationOf(phase).let { it to it }
-        is TimerStatus.Running -> (timer.endsAt - now).coerceAtLeast(Duration.ZERO) to timer.total
-        is TimerStatus.Paused -> timer.remaining to timer.total
-    }
-    return PomodoroUiState(
-        phase = phase,
-        isRunning = timer is TimerStatus.Running,
-        isPaused = timer is TimerStatus.Paused,
-        remaining = remaining,
-        progress = (remaining / total).toFloat(),
-        completedFocus = completedFocus,
-        settings = settings,
-        today = today,
-    )
-}
-
-/** 25 phút -> "25:00". Làm tròn lên để vừa bấm bắt đầu không nhảy ngay xuống 24:59. */
-internal fun Duration.toClockText(): String {
-    val seconds = (inWholeMilliseconds + 999) / 1000
-    return "${(seconds / 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}"
 }

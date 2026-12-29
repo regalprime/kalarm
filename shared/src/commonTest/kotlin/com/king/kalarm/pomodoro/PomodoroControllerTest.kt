@@ -1,6 +1,7 @@
 package com.king.kalarm.pomodoro
 
 import com.king.kalarm.FakeTime
+import com.king.kalarm.features.pomodoro.domain.FocusSession
 import com.king.kalarm.features.pomodoro.domain.FocusStats
 import com.king.kalarm.features.pomodoro.domain.PomodoroController
 import com.king.kalarm.features.pomodoro.domain.PomodoroPhase
@@ -12,12 +13,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 
 private class FakePomodoroRepository : PomodoroRepository {
+    override fun observeSessions(): Flow<List<FocusSession>> = flowOf(emptyList())
+
     override val state = MutableStateFlow(PomodoroState())
     override val settings = MutableStateFlow(PomodoroSettings())
     val sessions = mutableListOf<Pair<Instant, Int>>()
