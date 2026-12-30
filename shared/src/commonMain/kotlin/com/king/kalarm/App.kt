@@ -41,7 +41,6 @@ private enum class Tab(val title: StringResource, val icon: TabIcon) {
     Pomodoro(Res.string.tab_pomodoro, TabIcon.Resource(Res.drawable.ic_timer)),
     FocusTracking(Res.string.tab_focus_tracking, Vector(Icons.AutoMirrored.Rounded.ShowChart)),
     Rewards(Res.string.tab_rewards, Vector(Icons.Rounded.EmojiEvents)),
-
 }
 
 private sealed interface TabIcon {
