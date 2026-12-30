@@ -123,3 +123,180 @@ Chạy trên iPhone thật: điền `TEAM_ID` trong `iosApp/Configuration/Config
 | `INSTALL_FAILED_USER_RESTRICTED` | bật **Install via USB** (Xiaomi) |
 | Vừa đổi Gradle mà IDE vẫn đỏ | **Sync Project with Gradle Files** |
 | Build lỗi lạ, không rõ lý do | `./gradlew clean` rồi build lại |
+
+<!-- code-day-du -->
+## Code đầy đủ và giải thích
+
+Code dưới đây chép nguyên từ dự án ngày 2026-12-30. Mỗi file trả lời: What, When, Where, Why, How.
+
+### `androidApp/build.gradle.kts`
+
+Đường dẫn: `androidApp/build.gradle.kts`
+
+- **What (là gì):** Cấu hình build của app Android.
+- **When (khi nào):** Mỗi lần Sync và build.
+- **Where (ở đâu):** Module `androidApp`.
+- **Why (vì sao):** Quyết định id, phiên bản, loại build.
+- **How (làm thế nào):** `defaultConfig`, `buildTypes`, `compileOptions`.
+
+```kotlin
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.composeCompiler)
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_11
+    }
+}
+dependencies {
+    implementation(project(":shared"))
+
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.koin.android)
+    implementation(libs.androidx.lifecycle.runtimeCompose)
+
+    implementation(libs.compose.uiToolingPreview)
+    debugImplementation(libs.compose.uiTooling)
+}
+
+android {
+    namespace = "com.king.kalarm"
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
+    }
+
+    defaultConfig {
+        applicationId = "com.king.kalarm"
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        targetSdk = libs.versions.android.targetSdk.get().toInt()
+        versionCode = 1
+        versionName = "1.0"
+    }
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    buildFeatures {
+        compose = true
+    }
+}
+```
+
+### `settings.gradle.kts`
+
+Đường dẫn: `settings.gradle.kts`
+
+- **What (là gì):** Danh sách module và kho thư viện.
+- **When (khi nào):** Đầu mỗi lần build.
+- **Where (ở đâu):** Gốc dự án.
+- **Why (vì sao):** Khai báo kho một chỗ.
+- **How (làm thế nào):** `include(...)` thêm module.
+
+```kotlin
+rootProject.name = "Kalarm"
+
+pluginManagement {
+    repositories {
+        google {
+            mavenContent {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        google {
+            mavenContent {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+            }
+        }
+        mavenCentral()
+    }
+}
+
+include(":androidApp")
+include(":shared")
+```
+
+### `gradle.properties`
+
+Đường dẫn: `gradle.properties`
+
+- **What (là gì):** Tham số cho Gradle.
+- **When (khi nào):** Mỗi lần build.
+- **Where (ở đâu):** Gốc dự án.
+- **Why (vì sao):** Bộ nhớ và cache ảnh hưởng tốc độ.
+- **How (làm thế nào):** Không để mật khẩu ở file được commit.
+
+```properties
+#Kotlin
+kotlin.code.style=official
+kotlin.daemon.jvmargs=-Xmx3072M
+
+#Gradle
+org.gradle.jvmargs=-Xmx4096M -Dfile.encoding=UTF-8
+org.gradle.configuration-cache=true
+org.gradle.caching=true
+
+#Android
+android.nonTransitiveRClass=true
+android.useAndroidX=true
+# AGP 9.2 (cho Android Studio Panda 4) mới kiểm thử tới SDK 37.0. Xóa dòng này khi nâng AGP lên 9.3 trở lên.
+android.suppressUnsupportedCompileSdk=37.1
+```
+
+## Nâng lên chuẩn enterprise
+
+**Ký và thu nhỏ bản release.** *What:* đọc khóa ký từ biến môi trường và bật R8. *When:* build release, trên máy hoặc CI. *Where:* khối `android` trong `androidApp/build.gradle.kts`. *Why:* khóa và mật khẩu không được nằm trong git; R8 làm app nhỏ hơn. *How:* sửa như sau, rồi thử lại toàn bộ app bằng bản release.
+
+```kotlin
+val keystorePath: String? = System.getenv("KALARM_KEYSTORE")
+
+android {
+    signingConfigs {
+        if (keystorePath != null) create("release") {
+            storeFile = file(keystorePath)
+            storePassword = System.getenv("KALARM_STORE_PASSWORD")
+            keyAlias = System.getenv("KALARM_KEY_ALIAS")
+            keyPassword = System.getenv("KALARM_KEY_PASSWORD")
+        }
+    }
+    buildTypes {
+        release {
+            // Không có biến môi trường thì null: ra APK chưa ký.
+            signingConfig = signingConfigs.findByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+}
+```

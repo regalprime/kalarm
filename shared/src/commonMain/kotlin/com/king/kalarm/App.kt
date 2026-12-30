@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ShowChart
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -23,6 +25,7 @@ import com.king.kalarm.core.ui.KalarmTheme
 import com.king.kalarm.features.alarm.ui.AlarmScreen
 import com.king.kalarm.features.focus_tracking.ui.FocusTrackingScreen
 import com.king.kalarm.features.pomodoro.ui.PomodoroScreen
+import com.king.kalarm.features.profile.presentation.ProfileScreen
 import com.king.kalarm.features.rewards.ui.RewardsScreen
 import kalarm.shared.generated.resources.Res
 import kalarm.shared.generated.resources.ic_alarm
@@ -30,6 +33,7 @@ import kalarm.shared.generated.resources.ic_timer
 import kalarm.shared.generated.resources.tab_alarm
 import kalarm.shared.generated.resources.tab_focus_tracking
 import kalarm.shared.generated.resources.tab_pomodoro
+import kalarm.shared.generated.resources.tab_profile
 import kalarm.shared.generated.resources.tab_rewards
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -41,6 +45,7 @@ private enum class Tab(val title: StringResource, val icon: TabIcon) {
     Pomodoro(Res.string.tab_pomodoro, TabIcon.Resource(Res.drawable.ic_timer)),
     FocusTracking(Res.string.tab_focus_tracking, Vector(Icons.AutoMirrored.Rounded.ShowChart)),
     Rewards(Res.string.tab_rewards, Vector(Icons.Rounded.EmojiEvents)),
+    Profile(Res.string.tab_profile, Vector(Icons.Rounded.Person)),
 }
 
 private sealed interface TabIcon {
@@ -76,6 +81,7 @@ fun App() {
                     Tab.Pomodoro -> PomodoroScreen()
                     Tab.FocusTracking -> FocusTrackingScreen()
                     Tab.Rewards -> RewardsScreen()
+                    Tab.Profile -> ProfileScreen()
                 }
             }
         }

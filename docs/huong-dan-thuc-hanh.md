@@ -381,3 +381,471 @@ Build lỗi thì mở tab **Build** và sửa **lỗi đầu tiên** trước. C
 | Tìm một lệnh của Studio | `⇧⌘A` |
 
 **Quy trình mỗi lần sửa:** tìm file ở mục 2 → sửa một thay đổi nhỏ → xem Preview hoặc Run → chạy test nếu có đụng tới `domain` → commit.
+
+<!-- code-day-du -->
+## Code đầy đủ và giải thích
+
+Code dưới đây chép nguyên từ dự án ngày 2026-12-30. Mỗi file trả lời: What, When, Where, Why, How.
+
+### `App.kt`
+
+Đường dẫn: `shared/src/commonMain/kotlin/com/king/kalarm/App.kt`
+
+- **What (là gì):** Khung giao diện và các tab.
+- **When (khi nào):** Gốc của UI.
+- **Where (ở đâu):** `shared`; Android và iOS cùng gọi.
+- **Why (vì sao):** Một chỗ quản lý điều hướng.
+- **How (làm thế nào):** `enum Tab` + `rememberSaveable`. (Bản chép gồm cả thay đổi chưa commit của bạn.)
+
+```kotlin
+package com.king.kalarm
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ShowChart
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.king.kalarm.TabIcon.Vector
+import com.king.kalarm.core.ui.KalarmTheme
+import com.king.kalarm.features.alarm.ui.AlarmScreen
+import com.king.kalarm.features.focus_tracking.ui.FocusTrackingScreen
+import com.king.kalarm.features.pomodoro.ui.PomodoroScreen
+import com.king.kalarm.features.profile.presentation.ProfileScreen
+import com.king.kalarm.features.rewards.ui.RewardsScreen
+import kalarm.shared.generated.resources.Res
+import kalarm.shared.generated.resources.ic_alarm
+import kalarm.shared.generated.resources.ic_timer
+import kalarm.shared.generated.resources.tab_alarm
+import kalarm.shared.generated.resources.tab_focus_tracking
+import kalarm.shared.generated.resources.tab_pomodoro
+import kalarm.shared.generated.resources.tab_profile
+import kalarm.shared.generated.resources.tab_rewards
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+private enum class Tab(val title: StringResource, val icon: TabIcon) {
+    Alarm(Res.string.tab_alarm, TabIcon.Resource(Res.drawable.ic_alarm)),
+    Pomodoro(Res.string.tab_pomodoro, TabIcon.Resource(Res.drawable.ic_timer)),
+    FocusTracking(Res.string.tab_focus_tracking, Vector(Icons.AutoMirrored.Rounded.ShowChart)),
+    Rewards(Res.string.tab_rewards, Vector(Icons.Rounded.EmojiEvents)),
+    Profile(Res.string.tab_profile, Vector(Icons.Rounded.Person)),
+}
+
+private sealed interface TabIcon {
+    data class Resource(val icon: DrawableResource) : TabIcon
+    data class Vector(val icon: ImageVector) : TabIcon
+}
+
+/** Gốc của giao diện, dùng chung cho Android và iOS. */
+@Composable
+fun App() {
+    KalarmTheme {
+        // remember: giữ giá trị giữa các lần vẽ lại. Saveable: giữ cả khi xoay màn hình.
+        var tab by rememberSaveable { mutableStateOf(Tab.Alarm) }
+
+        Scaffold(
+            bottomBar = {
+                NavigationBar {
+                    Tab.entries.forEach { item ->
+                        NavigationBarItem(
+                            selected = tab == item,
+                            onClick = { tab = item },
+                            // Nhãn chữ bên dưới đã mô tả đủ nên icon không cần mô tả riêng.
+                            icon = { TabIconView(item.icon) },
+                            label = { Text(stringResource(item.title)) },
+                        )
+                    }
+                }
+            },
+        ) { padding ->
+            Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
+                when (tab) {
+                    Tab.Alarm -> AlarmScreen()
+                    Tab.Pomodoro -> PomodoroScreen()
+                    Tab.FocusTracking -> FocusTrackingScreen()
+                    Tab.Rewards -> RewardsScreen()
+                    Tab.Profile -> ProfileScreen()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabIconView(icon: TabIcon) {
+    when (icon) {
+        is TabIcon.Resource -> {
+            Icon(
+                painter = painterResource(icon.icon),
+                contentDescription = null,
+            )
+        }
+
+        is TabIcon.Vector -> {
+            Icon(
+                imageVector = icon.icon,
+                contentDescription = null,
+            )
+        }
+    }
+}
+```
+
+### `MainActivity.kt`
+
+Đường dẫn: `androidApp/src/main/kotlin/com/king/kalarm/MainActivity.kt`
+
+- **What (là gì):** Activity chính.
+- **When (khi nào):** Người dùng mở app.
+- **Where (ở đâu):** `androidApp`.
+- **Why (vì sao):** Chỗ xin quyền và gắn Compose.
+- **How (làm thế nào):** `setContent { App() }`; không hỏi quyền lại khi xoay máy.
+
+```kotlin
+package com.king.kalarm
+
+import android.Manifest
+import android.app.AlarmManager
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.getSystemService
+import com.king.kalarm.alarm.RingingActivity
+import com.king.kalarm.alarm.RingingState
+import org.koin.android.ext.android.inject
+
+class MainActivity : ComponentActivity() {
+
+    // `by inject()`: Koin đưa đối tượng vào ở lần dùng đầu tiên.
+    private val ringing: RingingState by inject()
+
+    // Không xử lý kết quả: nếu bị từ chối, chuông vẫn kêu và mở app là thấy nút tắt.
+    private val askNotifications =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        // savedInstanceState khác null nghĩa là chỉ vừa xoay màn hình: đừng hỏi lại.
+        if (savedInstanceState == null) requestPermissions()
+        setContent { App() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Người dùng mở app trong lúc chuông kêu (ví dụ khi đã chặn thông báo).
+        if (ringing.alarm.value != null) startActivity(Intent(this, RingingActivity::class.java))
+    }
+
+    private fun requestPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        val alarmManager = getSystemService<AlarmManager>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarmManager?.canUseExactAlarms() == false) {
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")),
+            )
+        }
+    }
+}
+```
+
+### `features/alarm/ui/component/AlarmEditorSheet.kt`
+
+Đường dẫn: `shared/src/commonMain/kotlin/com/king/kalarm/features/alarm/ui/component/AlarmEditorSheet.kt`
+
+- **What (là gì):** Form thêm và sửa báo thức.
+- **When (khi nào):** Bấm + hoặc chạm một báo thức.
+- **Where (ở đâu):** Tầng ui.
+- **Why (vì sao):** State form là chuyện riêng của giao diện.
+- **How (làm thế nào):** `rememberSaveable`; chỉ cho lưu khi hợp lệ.
+
+```kotlin
+package com.king.kalarm.features.alarm.ui.component
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.king.kalarm.core.ui.NumberField
+import com.king.kalarm.core.ui.toIntIn
+import com.king.kalarm.features.alarm.domain.model.Alarm
+import com.king.kalarm.features.alarm.domain.model.AlarmSchedule
+import com.king.kalarm.features.alarm.ui.shortName
+import kalarm.shared.generated.resources.Res
+import kalarm.shared.generated.resources.after_minutes
+import kalarm.shared.generated.resources.alarm_add
+import kalarm.shared.generated.resources.alarm_edit
+import kalarm.shared.generated.resources.label
+import kalarm.shared.generated.resources.mode_after
+import kalarm.shared.generated.resources.mode_at
+import kalarm.shared.generated.resources.save
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.stringResource
+
+private val NAP_PRESETS = listOf(10, 15, 20, 30, 45, 60, 90)
+private val AFTER_RANGE = 1..1440 // tối đa 24 giờ
+
+private enum class Mode { After, At }
+
+/** Bảng thêm/sửa báo thức. [initial] null nghĩa là thêm mới. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun AlarmEditorSheet(
+    initial: Alarm?,
+    onDismiss: () -> Unit,
+    onSave: (label: String, schedule: AlarmSchedule) -> Unit,
+) {
+    val after = initial?.schedule as? AlarmSchedule.After
+    val at = initial?.schedule as? AlarmSchedule.At
+
+    var mode by rememberSaveable { mutableStateOf(if (at != null) Mode.At else Mode.After) }
+    var minutesText by rememberSaveable {
+        mutableStateOf((after?.duration?.inWholeMinutes ?: 20).toString())
+    }
+    val timeState = rememberTimePickerState(
+        initialHour = at?.time?.hour ?: 6,
+        initialMinute = at?.time?.minute ?: 30,
+        is24Hour = true,
+    )
+    // Lưu tên các thứ dạng List<String> vì rememberSaveable chỉ giữ được kiểu đơn giản.
+    var dayNames by rememberSaveable { mutableStateOf(at?.repeatDays.orEmpty().map { it.name }) }
+    var label by rememberSaveable { mutableStateOf(initial?.label.orEmpty()) }
+
+    val schedule: AlarmSchedule? = when (mode) {
+        Mode.After -> minutesText.toIntIn(AFTER_RANGE)?.let { AlarmSchedule.After(it.minutes) }
+        Mode.At -> AlarmSchedule.At(
+            time = LocalTime(timeState.hour, timeState.minute),
+            repeatDays = dayNames.map(DayOfWeek::valueOf).toSet(),
+        )
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            // Bỏ mức "mở một nửa": bảng cao, mở nửa chừng sẽ khuất nút Lưu.
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                stringResource(if (initial == null) Res.string.alarm_add else Res.string.alarm_edit),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                Mode.entries.forEachIndexed { index, item ->
+                    SegmentedButton(
+                        selected = mode == item,
+                        onClick = { mode = item },
+                        shape = SegmentedButtonDefaults.itemShape(index, Mode.entries.size),
+                    ) {
+                        Text(stringResource(if (item == Mode.After) Res.string.mode_after else Res.string.mode_at))
+                    }
+                }
+            }
+            when (mode) {
+                Mode.After -> {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        NAP_PRESETS.forEach { preset ->
+                            FilterChip(
+                                selected = minutesText == preset.toString(),
+                                onClick = { minutesText = preset.toString() },
+                                label = { Text(preset.toString()) },
+                            )
+                        }
+                    }
+                    NumberField(stringResource(Res.string.after_minutes), minutesText, AFTER_RANGE, { minutesText = it })
+                }
+                Mode.At -> {
+                    TimePicker(timeState)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DayOfWeek.entries.forEach { day ->
+                            val selected = day.name in dayNames
+                            FilterChip(
+                                selected = selected,
+                                // Tạo List mới thay vì sửa List cũ, để Compose biết dữ liệu đã đổi.
+                                onClick = { dayNames = if (selected) dayNames - day.name else dayNames + day.name },
+                                label = { Text(day.shortName()) },
+                            )
+                        }
+                    }
+                }
+            }
+            OutlinedTextField(
+                value = label,
+                onValueChange = { label = it },
+                label = { Text(stringResource(Res.string.label)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                onClick = { schedule?.let { onSave(label, it) } },
+                enabled = schedule != null,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(Res.string.save))
+            }
+        }
+    }
+}
+```
+
+### `features/pomodoro/ui/component/PomodoroSettingsDialog.kt`
+
+Đường dẫn: `shared/src/commonMain/kotlin/com/king/kalarm/features/pomodoro/ui/component/PomodoroSettingsDialog.kt`
+
+- **What (là gì):** Hộp cài đặt Pomodoro.
+- **When (khi nào):** Bấm biểu tượng cài đặt.
+- **Where (ở đâu):** Tầng ui.
+- **Why (vì sao):** Kiểm tra giới hạn trước khi tạo `PomodoroSettings`.
+- **How (làm thế nào):** Trả kết quả qua `onSave`.
+
+```kotlin
+package com.king.kalarm.features.pomodoro.ui.component
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import com.king.kalarm.core.ui.NumberField
+import com.king.kalarm.core.ui.toIntIn
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroSettings
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroSettings.Companion.MINUTES_RANGE
+import com.king.kalarm.features.pomodoro.domain.model.PomodoroSettings.Companion.SESSIONS_RANGE
+import kalarm.shared.generated.resources.Res
+import kalarm.shared.generated.resources.auto_start
+import kalarm.shared.generated.resources.cancel
+import kalarm.shared.generated.resources.focus_minutes
+import kalarm.shared.generated.resources.long_break_minutes
+import kalarm.shared.generated.resources.save
+import kalarm.shared.generated.resources.sessions_before_long
+import kalarm.shared.generated.resources.settings
+import kalarm.shared.generated.resources.short_break_minutes
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun PomodoroSettingsDialog(
+    initial: PomodoroSettings,
+    onDismiss: () -> Unit,
+    onSave: (PomodoroSettings) -> Unit,
+) {
+    // Bản nháp chỉ tồn tại trong hộp thoại; bấm Lưu mới gửi ra ngoài.
+    var focus by rememberSaveable { mutableStateOf(initial.focusMinutes.toString()) }
+    var shortBreak by rememberSaveable { mutableStateOf(initial.shortBreakMinutes.toString()) }
+    var longBreak by rememberSaveable { mutableStateOf(initial.longBreakMinutes.toString()) }
+    var sessions by rememberSaveable { mutableStateOf(initial.sessionsBeforeLongBreak.toString()) }
+    var autoStart by rememberSaveable { mutableStateOf(initial.autoStartNext) }
+
+    // null nếu có ô nào sai; khi đó nút Lưu bị khóa.
+    val draft = run {
+        PomodoroSettings(
+            focusMinutes = focus.toIntIn(MINUTES_RANGE) ?: return@run null,
+            shortBreakMinutes = shortBreak.toIntIn(MINUTES_RANGE) ?: return@run null,
+            longBreakMinutes = longBreak.toIntIn(MINUTES_RANGE) ?: return@run null,
+            sessionsBeforeLongBreak = sessions.toIntIn(SESSIONS_RANGE) ?: return@run null,
+            autoStartNext = autoStart,
+        )
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.settings)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                NumberField(stringResource(Res.string.focus_minutes), focus, MINUTES_RANGE, { focus = it })
+                NumberField(stringResource(Res.string.short_break_minutes), shortBreak, MINUTES_RANGE, { shortBreak = it })
+                NumberField(stringResource(Res.string.long_break_minutes), longBreak, MINUTES_RANGE, { longBreak = it })
+                NumberField(stringResource(Res.string.sessions_before_long), sessions, SESSIONS_RANGE, { sessions = it })
+                Row(
+                    // Cả hàng bấm được, và trình đọc màn hình đọc nó như một công tắc.
+                    modifier = Modifier.fillMaxWidth()
+                        .toggleable(autoStart, role = Role.Switch) { autoStart = it },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(Res.string.auto_start), Modifier.weight(1f))
+                    Switch(checked = autoStart, onCheckedChange = null)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { draft?.let(onSave) }, enabled = draft != null) {
+                Text(stringResource(Res.string.save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
+        },
+    )
+}
+```

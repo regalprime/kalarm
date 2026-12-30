@@ -345,3 +345,299 @@ class FocusHistoryTest {
 ```
 
 Rồi Run app, vào Pomodoro, đặt thời gian tập trung 1 phút, chờ hết giờ và mở tab Focus.
+
+<!-- code-day-du -->
+## Code đầy đủ và giải thích
+
+Code dưới đây chép nguyên từ dự án ngày 2026-12-30. Mỗi file trả lời: What, When, Where, Why, How.
+
+Các mục phía trên dùng tên file cũ. **Khi chép code, dùng bản dưới đây.**
+
+### `features/pomodoro/domain/model/FocusSession.kt`
+
+Đường dẫn: `shared/src/commonMain/kotlin/com/king/kalarm/features/pomodoro/domain/model/FocusSession.kt`
+
+- **What (là gì):** Một phiên tập trung đã xong.
+- **When (khi nào):** Đọc lịch sử.
+- **Where (ở đâu):** Domain.
+- **Why (vì sao):** Dùng `Instant` để độc lập múi giờ.
+- **How (làm thế nào):** `data class`.
+
+```kotlin
+package com.king.kalarm.features.pomodoro.domain.model
+
+import kotlin.time.Instant
+
+/** Một phiên tập trung đã hoàn thành. */
+data class FocusSession(val id: Long, val finishedAt: Instant, val minutes: Int)
+```
+
+### `features/focus_tracking/ui/FocusTrackingUiState.kt`
+
+Đường dẫn: `shared/src/commonMain/kotlin/com/king/kalarm/features/focus_tracking/ui/FocusTrackingUiState.kt`
+
+- **What (là gì):** State màn lịch sử và hàm gom theo ngày.
+- **When (khi nào):** Khi bảng lịch sử đổi.
+- **Where (ở đâu):** Tầng ui.
+- **Why (vì sao):** Tổng được suy ra nên không lệch.
+- **How (làm thế nào):** `groupByDay` đổi sang giờ địa phương rồi `groupBy`.
+
+```kotlin
+package com.king.kalarm.features.focus_tracking.ui
+
+import com.king.kalarm.features.pomodoro.domain.model.FocusSession
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+
+/** Một dòng trong lịch sử. */
+data class HistoryItem(val id: Long, val time: LocalTime, val minutes: Int)
+
+/** Các phiên trong cùng một ngày. */
+data class HistoryDay(val date: LocalDate, val items: List<HistoryItem>) {
+    val totalMinutes: Int get() = items.sumOf { it.minutes }
+}
+
+data class FocusTrackingUiState(
+    val isLoading: Boolean = true,
+    val today: LocalDate? = null,
+    val yesterday: LocalDate? = null,
+    val days: List<HistoryDay> = emptyList(),
+) {
+    val totalSessions: Int get() = days.sumOf { it.items.size }
+    val totalMinutes: Int get() = days.sumOf { it.totalMinutes }
+}
+
+/** Gom theo ngày ở múi giờ của máy. Giữ nguyên thứ tự đầu vào (mới nhất trước). */
+internal fun List<FocusSession>.groupByDay(zone: TimeZone): List<HistoryDay> =
+    map { it to it.finishedAt.toLocalDateTime(zone) }
+        .groupBy { (_, at) -> at.date }
+        .map { (date, pairs) ->
+            HistoryDay(date, pairs.map { (session, at) -> HistoryItem(session.id, at.time, session.minutes) })
+        }
+```
+
+### `features/focus_tracking/ui/FocusTrackingViewModel.kt`
+
+Đường dẫn: `shared/src/commonMain/kotlin/com/king/kalarm/features/focus_tracking/ui/FocusTrackingViewModel.kt`
+
+- **What (là gì):** ViewModel màn lịch sử.
+- **When (khi nào):** Mở tab Focus.
+- **Where (ở đâu):** Tầng ui.
+- **Why (vì sao):** Màn chỉ đọc nên không cần Event.
+- **How (làm thế nào):** `map` rồi `stateIn`.
+
+```kotlin
+package com.king.kalarm.features.focus_tracking.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.king.kalarm.core.TimeProvider
+import com.king.kalarm.features.pomodoro.domain.repository.PomodoroRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
+import kotlinx.datetime.toLocalDateTime
+
+class FocusTrackingViewModel(
+    repository: PomodoroRepository,
+    time: TimeProvider,
+) : ViewModel() {
+
+    val state: StateFlow<FocusTrackingUiState> = repository.observeSessions()
+        .map { sessions ->
+            // Tính "hôm nay" mỗi lần dữ liệu phát lại, để qua nửa đêm vẫn đúng khi mở lại tab.
+            val today = time.now().toLocalDateTime(time.zone()).date
+            FocusTrackingUiState(
+                isLoading = false,
+                today = today,
+                yesterday = today.minus(1, DateTimeUnit.DAY),
+                days = sessions.groupByDay(time.zone()),
+            )
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FocusTrackingUiState())
+}
+```
+
+### `features/focus_tracking/ui/FocusTrackingScreen.kt`
+
+Đường dẫn: `shared/src/commonMain/kotlin/com/king/kalarm/features/focus_tracking/ui/FocusTrackingScreen.kt`
+
+- **What (là gì):** Giao diện lịch sử.
+- **When (khi nào):** Vẽ theo state.
+- **Where (ở đâu):** Tầng ui.
+- **Why (vì sao):** Xử lý đủ ba trạng thái: đang tải, trống, có dữ liệu.
+- **How (làm thế nào):** `LazyColumn` có `key` ổn định.
+
+```kotlin
+package com.king.kalarm.features.focus_tracking.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.king.kalarm.core.ui.KalarmTheme
+import kalarm.shared.generated.resources.Res
+import kalarm.shared.generated.resources.history_empty
+import kalarm.shared.generated.resources.history_finished_at
+import kalarm.shared.generated.resources.history_summary
+import kalarm.shared.generated.resources.history_today
+import kalarm.shared.generated.resources.history_total
+import kalarm.shared.generated.resources.history_yesterday
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun FocusTrackingScreen(viewModel: FocusTrackingViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    FocusTrackingContent(state)
+}
+
+@Composable
+private fun FocusTrackingContent(state: FocusTrackingUiState) {
+    if (state.isLoading) return
+    if (state.days.isEmpty()) {
+        Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+            Text(stringResource(Res.string.history_empty), textAlign = TextAlign.Center)
+        }
+        return
+    }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item { SummaryCard(state.totalSessions, state.totalMinutes) }
+        state.days.forEach { day ->
+            item(key = day.date.toString()) { DayHeader(day, state) }
+            items(day.items, key = { it.id }) { SessionRow(it) }
+        }
+    }
+}
+
+@Composable
+private fun SummaryCard(sessions: Int, minutes: Int) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp)) {
+            Text(stringResource(Res.string.history_total), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(Res.string.history_summary, sessions, minutes),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DayHeader(day: HistoryDay, state: FocusTrackingUiState) {
+    val name = when (day.date) {
+        state.today -> stringResource(Res.string.history_today)
+        state.yesterday -> stringResource(Res.string.history_yesterday)
+        else -> day.date.toText()
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(Res.string.history_summary, day.items.size, day.totalMinutes),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun SessionRow(item: HistoryItem) {
+    Card(Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(Res.string.history_finished_at, item.time.toText()), Modifier.weight(1f))
+            Text("${item.minutes}\u2032", style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+private fun LocalTime.toText(): String =
+    "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
+
+private fun LocalDate.toText(): String =
+    "${day.toString().padStart(2, '0')}/${(month.ordinal + 1).toString().padStart(2, '0')}/$year"
+
+@Preview(showBackground = true)
+@Composable
+private fun FocusTrackingPreview() {
+    val today = LocalDate(2026, 1, 5)
+    KalarmTheme {
+        FocusTrackingContent(
+            FocusTrackingUiState(
+                isLoading = false,
+                today = today,
+                days = listOf(
+                    HistoryDay(today, listOf(HistoryItem(2, LocalTime(10, 5), 25), HistoryItem(1, LocalTime(9, 30), 25))),
+                ),
+            ),
+        )
+    }
+}
+```
+
+### `focus_tracking/FocusHistoryTest.kt`
+
+Đường dẫn: `shared/src/commonTest/kotlin/com/king/kalarm/focus_tracking/FocusHistoryTest.kt`
+
+- **What (là gì):** Test gom theo ngày.
+- **When (khi nào):** Chạy test.
+- **Where (ở đâu):** `commonTest`.
+- **Why (vì sao):** Múi giờ là nguồn lỗi phổ biến.
+- **How (làm thế nào):** 17:30Z rơi sang ngày hôm sau ở Việt Nam.
+
+```kotlin
+package com.king.kalarm.focus_tracking
+
+import com.king.kalarm.features.focus_tracking.ui.groupByDay
+import com.king.kalarm.features.pomodoro.domain.model.FocusSession
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+
+class FocusHistoryTest {
+    @Test
+    fun `gom phien theo ngay cua mui gio may`() {
+        // 17:30Z ngày 5 đã là 00:30 ngày 6 ở Việt Nam.
+        val sessions = listOf(
+            FocusSession(3, Instant.parse("2026-01-05T17:30:00Z"), 25),
+            FocusSession(2, Instant.parse("2026-01-05T09:00:00Z"), 25),
+            FocusSession(1, Instant.parse("2026-01-05T08:00:00Z"), 50),
+        )
+
+        val days = sessions.groupByDay(TimeZone.of("Asia/Ho_Chi_Minh"))
+
+        assertEquals(listOf(LocalDate(2026, 1, 6), LocalDate(2026, 1, 5)), days.map { it.date })
+        assertEquals(listOf(25, 75), days.map { it.totalMinutes })
+    }
+}
+```

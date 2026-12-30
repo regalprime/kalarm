@@ -356,3 +356,17 @@ thêm hàm, nó phải thêm theo (bước 4). `flowOf(emptyList())` = phát m�
 4. Dữ liệu và logic màn hình dùng `ViewModel`; trạng thái hiệu ứng mất được thì dùng `remember`.
 
 </details>
+
+<!-- code-day-du -->
+## Ôn lại theo 5W1H
+
+Code đầy đủ của màn này: [lịch sử Pomodoro](lich-su-pomodoro.md#code-đầy-đủ-và-giải-thích).
+
+| File / khối | What | When | Where | Why | How |
+|---|---|---|---|---|---|
+| `FocusSession` | một phiên đã xong | đọc lịch sử | domain | domain không lộ bảng | `data class` |
+| `FocusSessionDao` | truy vấn bảng | bảng đổi | data | SQL kiểm tra lúc build | `@Query` trả `Flow` |
+| `PomodoroRepository` | cổng dữ liệu | ViewModel đọc | domain + data | ẩn Room | `map` entity sang model |
+| `FocusTrackingViewModel` | tạo state | mở tab Focus | ui | UI chỉ vẽ | `map` + `stateIn` |
+| `FocusTrackingScreen` | vẽ danh sách | state đổi | ui | đủ trạng thái trống và có dữ liệu | `LazyColumn` |
+| `groupByDay` | gom theo ngày | mỗi lần dữ liệu phát | ui | ngày phụ thuộc múi giờ | `toLocalDateTime` rồi `groupBy` |

@@ -236,3 +236,41 @@ val state: StateFlow<WaterUiState> = repository.observeGlasses()
 Event lúc này chỉ gọi use case để ghi; database đổi thì state tự đổi.
 
 Đọc thêm: [kiến trúc Android](kien-truc-android.md) · [giải thích cho người mới](giai-thich-lich-su-pomodoro.md)
+
+<!-- code-day-du -->
+## Giải thích 5W1H
+
+| File / khối | What | When | Where | Why | How |
+|---|---|---|---|---|---|
+| `WaterUiState` | dữ liệu để vẽ | mỗi lần state đổi | `ui/` | một nguồn sự thật | `data class` + `copy` |
+| `WaterEvent / Effect` | việc người dùng làm / việc xảy ra một lần | khi bấm / khi đạt mục tiêu | `ui/` | tách "đang là gì" khỏi "vừa xảy ra" | `sealed interface` |
+| `WaterViewModel` | nhận event, phát state | sống cùng màn hình | `ui/` | UI không chứa logic | `MutableStateFlow` riêng, lộ ra bản chỉ đọc; `Channel` cho effect |
+| `WaterScreen / Content` | nối dây / chỉ vẽ | mỗi lần vẽ | `ui/` | xem Preview được | `collectAsStateWithLifecycle`, `LaunchedEffect` |
+
+## Test cho khuôn mẫu (chuẩn enterprise)
+
+ViewModel không cần Android nên test chạy trên máy tính. Đã chạy đạt trên bản sao dự án.
+
+`shared/src/commonTest/kotlin/com/king/kalarm/water/WaterViewModelTest.kt`
+
+```kotlin
+package com.king.kalarm.water
+
+import com.king.kalarm.features.water.ui.WaterEvent
+import com.king.kalarm.features.water.ui.WaterViewModel
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+
+class WaterViewModelTest {
+    private val viewModel = WaterViewModel()
+
+    @Test
+    fun `them roi lam lai`() {
+        viewModel.onEvent(WaterEvent.AddClicked)
+        assertEquals(1, viewModel.state.value.glasses)
+        viewModel.onEvent(WaterEvent.ResetClicked)
+        assertFalse(viewModel.state.value.canReset)
+    }
+}
+```

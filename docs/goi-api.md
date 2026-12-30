@@ -412,3 +412,18 @@ Chỉ thêm khi có nhu cầu:
 - **Server nhận trùng:** server nên coi gửi lại cùng dữ liệu là một lần.
 
 Đọc thêm: [kiến trúc của Kalarm](kien-truc-android.md)
+
+<!-- code-day-du -->
+## Giải thích 5W1H cho các file ở mục 3
+
+Code mục 3 vẫn **chưa được thêm vào dự án** và chưa build lại sau khi chia thư mục.
+
+| File / khối | What | When | Where | Why | How |
+|---|---|---|---|---|---|
+| `BackupResult` | kết quả gửi | sau khi gọi server | domain/model | không lộ HTTP ra ngoài | `sealed interface` |
+| `AlarmBackupRepository` | hợp đồng gửi dữ liệu | use case gọi | domain/repository | đổi server không sửa domain | `suspend fun upload` |
+| `BackupAlarms` | use case sao lưu | bấm nút | domain/usecase | gom "đọc rồi gửi" | `observeAll().first()` |
+| `AlarmDto` | hình dạng JSON | khi gửi | data/remote | API đổi chỉ sửa ở đây | `@Serializable`, `toDto()` |
+| `KtorAlarmBackupRepository` | gọi HTTP | khi upload | data/repository | đổi exception thành kết quả | bắt `ResponseException`, `IOException` |
+| `kalarmDefaults` | cấu hình client | tạo `HttpClient` | core/network | timeout và base URL một chỗ | `expectSuccess`, `HttpTimeout` |
+| `KtorAlarmBackupRepositoryTest` | test không cần server | CI | commonTest | kiểm cả nhánh lỗi | `MockEngine` |
